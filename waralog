@@ -1,0 +1,2766 @@
+```html
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WARAI LOG | お笑い鑑賞＆相棒アーカイブ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            base: '#0E1013',
+            surface: '#16191F',
+            surfaceHover: '#1F232B',
+            border: '#272B33',
+            accent: '#F59E0B',
+            accentHover: '#D97706',
+            tealAccent: '#10B981',
+            subtext: '#9CA3AF',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0E1013;
+      color: #F3F4F6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0E1013; }
+    ::-webkit-scrollbar-thumb { background: #272B33; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4B5563; }
+
+    /* レンジスライダー */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #272B33;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #F59E0B;
+      cursor: pointer;
+      border: 2px solid #0E1013;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased selection:bg-accent/30 selection:text-amber-200">
+
+  <!-- PC用 左サイドバー -->
+  <aside class="hidden md:flex md:flex-col md:w-64 bg-surface border-r border-border fixed inset-y-0 left-0 z-30">
+    <div class="p-6 border-b border-border flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+        <i data-lucide="mic-2" class="w-5 h-5 text-base font-bold"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-black tracking-wider text-white leading-none">WARAI LOG</h1>
+        <p class="text-[10px] text-tealAccent font-bold mt-1 tracking-widest uppercase">COMEDY COMPANION</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3.5 space-y-1 overflow-y-auto" id="desktop-nav"></nav>
+
+    <div class="p-4 border-t border-border space-y-2.5">
+      <div class="bg-base/80 rounded-xl p-3 border border-border/70 flex items-center justify-between text-xs">
+        <span class="text-subtext font-medium">累計鑑賞ログ</span>
+        <span id="sidebar-log-count" class="font-black text-accent text-sm">0 件</span>
+      </div>
+      <button onclick="openSettingsModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-subtext hover:text-white hover:bg-surfaceHover transition-colors">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span>データ管理・設定</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- モバイル用 トップヘッダー -->
+  <header class="md:hidden sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center">
+        <i data-lucide="mic-2" class="w-4 h-4 text-base"></i>
+      </div>
+      <span class="text-base font-black tracking-wider text-white">WARAI LOG</span>
+    </div>
+    <button onclick="openSettingsModal()" class="p-2 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover transition-colors" aria-label="設定">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 md:ml-64 pb-24 md:pb-12 min-h-screen">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6" id="main-content"></div>
+  </main>
+
+  <!-- モバイル用 ボトムナビゲーション（5タブ） -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border pb-safe" id="mobile-nav"></nav>
+
+  <!-- ==================== モーダル群 ==================== -->
+
+  <!-- 汎用モーダルオーバーレイ -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-container" class="bg-surface border border-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-fade-in"></div>
+  </div>
+
+  <!-- YouTube シアタープレイヤーモーダル -->
+  <div id="theater-overlay" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-surface border border-border rounded-2xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] animate-fade-in">
+      <!-- シアターヘッダー -->
+      <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-base/70 shrink-0">
+        <div class="min-w-0 flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-red-600/20 border border-red-500/40 text-red-400 text-[10px] font-black tracking-wider shrink-0">THEATER</span>
+          <div class="min-w-0">
+            <h3 id="theater-title" class="text-sm sm:text-base font-bold text-white truncate"></h3>
+            <p id="theater-comedian" class="text-[11px] text-accent font-medium truncate"></p>
+          </div>
+        </div>
+        <button onclick="closeTheater()" class="p-2 rounded-xl text-subtext hover:text-white hover:bg-surfaceHover transition-colors shrink-0" title="閉じる">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- シアター本体 -->
+      <div class="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+        <!-- 左側：プレイヤー＆操作バー -->
+        <div class="lg:w-[60%] xl:w-[64%] bg-black flex flex-col justify-between shrink-0 lg:shrink">
+          <div class="relative w-full aspect-video bg-black flex items-center justify-center">
+            <div id="yt-player-mount" class="w-full h-full"></div>
+            <!-- 埋め込みエラー時フォールバック -->
+            <div id="yt-error-fallback" class="hidden absolute inset-0 bg-base/95 p-6 flex flex-col items-center justify-center text-center space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center">
+                <i data-lucide="video-off" class="w-6 h-6"></i>
+              </div>
+              <div class="max-w-sm space-y-1.5">
+                <h4 class="text-sm font-bold text-white">アプリ内再生が制限されています</h4>
+                <p id="yt-error-reason" class="text-xs text-subtext leading-relaxed">
+                  動画の埋め込み制限、またはローカルファイル直開き（file://）環境のため再生できません。YouTube本家で観ながら右側のタイムスタンプメモをご活用ください。
+                </p>
+              </div>
+              <a id="yt-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition-colors">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>YouTubeで該当秒数から開く</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- プレイヤー操作バー -->
+          <div class="bg-surface border-t border-border p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="theaterSeekRelative(-10)" class="px-2.5 py-1.5 rounded-lg bg-base hover:bg-surfaceHover border border-border text-xs font-bold text-white transition-colors" title="10秒戻る">-10秒</button>
+              <button type="button" onclick="theaterSeekRelative(-5)" class="px-2.5 py-1.5 rounded-lg bg-base hover:bg-surfaceHover border border-border text-xs font-bold text-white transition-colors" title="5秒戻る">-5秒</button>
+              <button type="button" onclick="theaterTogglePlay()" class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accentHover text-base text-xs font-bold transition-colors flex items-center gap-1">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i><span>再生/停止</span>
+              </button>
+              <!-- 再生速度切替 -->
+              <div class="flex items-center bg-base border border-border rounded-lg p-0.5 ml-1" id="theater-speed-group">
+                ${[1, 1.25, 1.5, 2].map(rate => `
+                  <button type="button" data-speed="${rate}" onclick="theaterSetSpeed(${rate})" class="px-2 py-1 rounded text-[11px] font-bold transition-colors ${rate === 1 ? 'bg-surfaceHover text-accent' : 'text-subtext hover:text-white'}">${rate}x</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- ワンタップ爆笑ピン -->
+              <button type="button" onclick="addLaughPin()" class="px-3 py-1.5 rounded-lg bg-tealAccent/20 hover:bg-tealAccent text-tealAccent hover:text-base border border-tealAccent/40 text-xs font-black transition-all active:scale-95 flex items-center gap-1.5" title="今の秒数にワンタップで爆笑ピンを打つ">
+                <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                <span>爆笑ピン(笑)</span>
+              </button>
+              <span id="theater-current-time-badge" class="font-mono text-xs font-bold text-accent bg-base px-2.5 py-1.5 rounded-lg border border-border">00:00</span>
+              <button type="button" onclick="openCurrentTimeInYouTube()" class="p-1.5 rounded-lg bg-base hover:bg-surfaceHover border border-border text-subtext hover:text-white transition-colors" title="現在の秒数からYouTubeで開く">
+                <i data-lucide="external-link" class="w-4 h-4 text-red-400"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：タイムスタンプメモパネル -->
+        <div class="lg:w-[40%] xl:w-[36%] border-t lg:border-t-0 lg:border-l border-border bg-base/40 flex flex-col min-h-[340px] lg:min-h-0">
+          <div class="p-3.5 border-b border-border bg-surface/80 space-y-2.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="captureCurrentTime(true)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent text-xs font-bold transition-colors">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                <span id="theater-capture-label">00:00 を取得</span>
+              </button>
+              <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-subtext hover:text-white select-none">
+                <input type="checkbox" id="theater-autopause" checked class="w-3.5 h-3.5 accent-amber-500 rounded">
+                <span>入力時に一時停止</span>
+              </label>
+            </div>
+
+            <form id="theater-ts-form" class="space-y-2">
+              <div class="flex gap-2">
+                <input type="text" id="ts-time-input" placeholder="00:00" value="00:00"
+                  class="w-20 font-mono text-center bg-base border border-border rounded-xl px-2 py-2 text-xs font-bold text-accent focus:outline-none focus:border-accent shrink-0">
+                <input type="text" id="ts-text-input" placeholder="ツッコミ・ボケ・見どころをメモ..."
+                  class="flex-1 bg-base border border-border rounded-xl px-3 py-2 text-xs text-white placeholder-subtext/60 focus:outline-none focus:border-accent">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accentHover text-base font-bold text-xs shrink-0 transition-colors">追加</button>
+              </div>
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-1.5 cursor-pointer text-xs text-amber-200/90 select-none">
+                  <input type="checkbox" id="ts-powerword-check" class="w-3.5 h-3.5 accent-amber-500 rounded">
+                  <span>★ パワーワードにも登録</span>
+                </label>
+                <span id="ts-lock-indicator" class="text-[10px] text-tealAccent hidden">時刻ロック中</span>
+              </div>
+            </form>
+          </div>
+          <div class="flex-1 overflow-y-auto p-3.5 space-y-2" id="theater-ts-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認ダイアログモーダル（confirmの代替） -->
+  <div id="confirm-overlay" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-base font-bold text-white">確認</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-subtext mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-subtext hover:text-white hover:bg-surfaceHover transition-colors">キャンセル</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white transition-colors">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <!-- ==================== アプリケーションロジック ==================== -->
+  <script>
+    // =========================================================================
+    // 定数・設定
+    // =========================================================================
+    const STORAGE_KEY = 'warai_log_data_v1';
+
+    const MEDIA_CATEGORIES = ['YouTube', '劇場・ライブ', '配信アーカイブ', 'テレビ・特番', '賞レース', 'ラジオ・ポッドキャスト'];
+    const WATCH_MEDIA_OPTIONS = ['FANY', 'YouTube', 'TVer', '劇場チケット', 'ラジオ', 'その他'];
+    const REACTION_CHIPS = ['腹ちぎれた', '構成が芸術', '伏線回収', '平場最強', '作業用BGM', '内輪ノリ最高', '沼の入口', 'また観たい'];
+    const JUDGE_QUICK_TAGS = ['爆発力', '構成', 'キャラ', '平場', '好み'];
+    const RELATION_TYPES = ['同期', 'よくコラボ', '同居', '因縁', '師弟', 'ユニット'];
+
+    const TABS = [
+      { id: 'home', label: 'ホーム', icon: 'home' },
+      { id: 'logs', label: '鑑賞ログ', icon: 'book-open' },
+      { id: 'watchlist', label: 'あとで観る', icon: 'clock' },
+      { id: 'judge', label: '賞レース', icon: 'trophy' },
+      { id: 'comedians', label: '芸人メモ', icon: 'users' }
+    ];
+
+    let appData = { logs: [], competitions: [], watchlist: [], comedians: [] };
+
+    let uiState = {
+      activeTab: 'home',
+      // ホーム提案状態
+      pickDuration: 'any', // any | short | medium | long
+      pickMood: 'any',     // any | laugh | talk | neta | repeat
+      pickedSuggestion: null,
+      pickedPowerWord: null,
+      // 鑑賞ログ
+      logSearch: '',
+      logMedia: 'all',
+      logFavOnly: false,
+      logSort: 'date_desc',
+      logViewMode: 'list', // list | powerwords
+      expandedTsLogIds: new Set(),
+      // 賞レース
+      activeCompId: null,
+      judgeViewMode: 'normal', // normal | realtime
+      // あとで観る
+      watchSort: 'deadline_asc',
+      // 芸人メモ
+      comedianSearch: '',
+      comedianGenFilter: 'all',
+      comedianTagFilter: 'all'
+    };
+
+    // シアタープレイヤー状態
+    let ytApiReady = false;
+    let theaterState = {
+      isOpen: false,
+      sourceType: null,
+      itemId: null,
+      videoId: null,
+      player: null,
+      pollTimer: null,
+      currentTime: 0,
+      timeLocked: false,
+      pendingSeek: 0,
+      playbackRate: 1
+    };
+
+    window.onYouTubeIframeAPIReady = function() {
+      ytApiReady = true;
+      if (theaterState.isOpen && theaterState.videoId && !theaterState.player) {
+        initYouTubePlayer(theaterState.videoId, theaterState.pendingSeek);
+      }
+    };
+
+    // =========================================================================
+    // YouTube URLパーサー・oEmbed取得・時間フォーマット
+    // =========================================================================
+    function parseYouTubeUrl(url) {
+      if (!url || typeof url !== 'string') return null;
+      const trimmed = url.trim();
+      if (!trimmed) return null;
+
+      let videoId = null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const match = trimmed.match(regex);
+        if (match && match[1]) { videoId = match[1]; break; }
+      }
+      if (!videoId) return null;
+
+      let startSeconds = 0;
+      const timeMatch = trimmed.match(/[?&](?:t|start)=([0-9hms]+)/i);
+      if (timeMatch && timeMatch[1]) startSeconds = parseYouTubeTimeParam(timeMatch[1]);
+
+      return {
+        videoId,
+        startSeconds,
+        thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        watchUrl: `https://www.youtube.com/watch?v=${videoId}`
+      };
+    }
+
+    function parseYouTubeTimeParam(str) {
+      if (/^\d+$/.test(str)) return parseInt(str, 10);
+      let total = 0;
+      const h = str.match(/(\d+)h/i);
+      const m = str.match(/(\d+)m/i);
+      const s = str.match(/(\d+)s/i);
+      if (h) total += parseInt(h[1], 10) * 3600;
+      if (m) total += parseInt(m[1], 10) * 60;
+      if (s) total += parseInt(s[1], 10);
+      return total;
+    }
+
+    async function fetchYouTubeOEmbed(url) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+        const res = await fetch(endpoint, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return {
+          title: data.title || '',
+          author: data.author_name || ''
+        };
+      } catch (e) {
+        // CORSやネットワークエラー時は静かにフォールバック
+        return null;
+      }
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const hours = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return hours > 0 ? `${hours}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    function parseTimeInput(str) {
+      if (!str) return 0;
+      const cleaned = String(str).trim();
+      if (/^\d+$/.test(cleaned)) return parseInt(cleaned, 10);
+      const parts = cleaned.split(':').map(p => parseInt(p, 10));
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return 0;
+    }
+
+    // =========================================================================
+    // サンプルデータ＆データ正規化・永続化
+    // =========================================================================
+    function getSampleData() {
+      const now = new Date();
+      const formatDate = (daysOffset) => new Date(now.getTime() + daysOffset * 86400000).toISOString().split('T')[0];
+      const formatDateTimeLocal = (hoursOffset) => {
+        const d = new Date(now.getTime() + hoursOffset * 3600000);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+
+      return {
+        logs: [
+          {
+            id: 'log_s1',
+            comedian: '真空ジェシカ',
+            title: '寄席ライブ「真夜中の大喜利漫才」',
+            media: '劇場・ライブ',
+            tags: ['漫才', '腹ちぎれた', '平場最強'],
+            date: formatDate(-1),
+            rating: 5,
+            duration: 15,
+            powerWord: '「それ、市役所の窓口で一番言っちゃいけないタイプの正論だよ」',
+            memo: 'ツカミから客席の空気を完全に掌握。中盤の畳み掛けが凄まじく笑いすぎて呼吸困難になった。',
+            youtubeUrl: '',
+            timestamps: [],
+            favorite: true,
+            createdAt: Date.now() - 100000
+          },
+          {
+            id: 'log_s2',
+            comedian: 'ロングコートダディ',
+            title: '単独ライブ『ふくらみ』配信アーカイブ',
+            media: '配信アーカイブ',
+            tags: ['コント', '構成が芸術', 'また観たい'],
+            date: formatDate(-4),
+            rating: 5,
+            duration: 60,
+            powerWord: '「お前の優しさ、全部ちょっとだけ温度が低いねん」',
+            memo: '世界観の作り込みと脱力感のバランスが天才的。3本目のコントのオチが美しすぎる。',
+            youtubeUrl: '',
+            timestamps: [],
+            favorite: true,
+            createdAt: Date.now() - 400000
+          },
+          {
+            id: 'log_s3',
+            comedian: 'マユリカ',
+            title: '公式YouTube 同期トーク企画（長尺ラジオ回）',
+            media: 'YouTube',
+            tags: ['作業用BGM', '内輪ノリ最高', '沼の入口'],
+            date: formatDate(-7),
+            rating: 4,
+            duration: 35,
+            powerWord: '「3歳からの幼馴染にしか出せない絶妙な温度感のキレ方」',
+            memo: '作業しながら垂れ流すのに最高。中盤のどうでもいい口論がずっと面白い。',
+            youtubeUrl: '',
+            timestamps: [],
+            favorite: false,
+            createdAt: Date.now() - 700000
+          }
+        ],
+        competitions: [
+          {
+            id: 'comp_s1',
+            name: 'M-1グランプリ 2026（俺の審査）',
+            createdAt: Date.now() - 100000,
+            entries: [
+              {
+                id: 'ent_s1',
+                order: 1,
+                name: 'サンプル組A',
+                netaTitle: 'しゃべくり漫才',
+                mode: 'detail',
+                scores: { boke: 18, tsukkomi: 19, structure: 18, originality: 17, impact: 19 },
+                totalScore: 91,
+                quickTags: ['爆発力', '平場'],
+                comment: 'トップバッターでこの爆発力は反則。ワードセンスが光っていた。'
+              },
+              {
+                id: 'ent_s2',
+                order: 2,
+                name: 'サンプル組B',
+                netaTitle: 'コント漫才',
+                mode: 'detail',
+                scores: { boke: 19, tsukkomi: 18, structure: 19, originality: 19, impact: 18 },
+                totalScore: 93,
+                quickTags: ['構成', '好み'],
+                comment: '設定の独自性と後半の裏切り構成が完璧。優勝候補！'
+              }
+            ]
+          }
+        ],
+        watchlist: [
+          {
+            id: 'watch_s1',
+            title: 'ルミネtheよしもと 週末特別公演 配信アーカイブ',
+            comedian: '金属バット / マユリカ / 他',
+            media: 'FANY',
+            duration: 60,
+            url: 'https://online-ticket.yoshimoto.co.jp/',
+            deadline: formatDateTimeLocal(20),
+            memo: 'マユリカのロングネタがあるらしい。期限切れ前に絶対観る！',
+            timestamps: [],
+            createdAt: Date.now() - 50000
+          },
+          {
+            id: 'watch_s2',
+            title: '5分で笑える！コント師のショートネタ特集',
+            comedian: 'ロングコートダディ',
+            media: 'YouTube',
+            duration: 5,
+            url: '',
+            deadline: '',
+            memo: '寝る前にサクッと観る用。',
+            timestamps: [],
+            createdAt: Date.now() - 80000
+          }
+        ],
+        comedians: [
+          {
+            id: 'com_s1',
+            name: '真空ジェシカ',
+            style: 'コンビ',
+            generation: '人力舎 / JCA20期',
+            oshiLevel: 5,
+            memo: '川北さんの予測不能なボケとガクさんの的確なツッコミ。大喜利の強さは現役トップクラス。',
+            tags: ['大喜利強者', 'M-1ファイナリスト'],
+            relations: [{ targetId: 'com_s2', label: 'よくコラボ' }],
+            createdAt: Date.now() - 300000
+          },
+          {
+            id: 'com_s2',
+            name: 'ロングコートダディ',
+            style: 'コンビ',
+            generation: '吉本興業 / NSC大阪31期',
+            oshiLevel: 5,
+            memo: '堂前さんの独特な世界観と兎さんの愛されキャラ。コントも漫才も一級品。',
+            tags: ['NSC大阪31期', '二刀流'],
+            relations: [{ targetId: 'com_s3', label: 'よくコラボ' }],
+            createdAt: Date.now() - 400000
+          },
+          {
+            id: 'com_s3',
+            name: 'マユリカ',
+            style: 'コンビ',
+            generation: '吉本興業 / NSC大阪33期',
+            oshiLevel: 4,
+            memo: '3歳からの幼馴染コンビ。ラジオ「うなげろりん!!」のトーク力が凄まじい。',
+            tags: ['NSC大阪33期', 'ラジオ勢'],
+            relations: [{ targetId: 'com_s2', label: 'よくコラボ' }],
+            createdAt: Date.now() - 500000
+          }
+        ]
+      };
+    }
+
+    function normalizeData(raw) {
+      const logs = (Array.isArray(raw.logs) ? raw.logs : []).map(l => ({
+        ...l,
+        youtubeUrl: l.youtubeUrl || '',
+        duration: Number(l.duration) || 15,
+        timestamps: Array.isArray(l.timestamps) ? l.timestamps : [],
+        tags: Array.isArray(l.tags) ? l.tags : []
+      }));
+
+      const competitions = (Array.isArray(raw.competitions) ? raw.competitions : []).map(c => ({
+        ...c,
+        entries: (Array.isArray(c.entries) ? c.entries : []).map(e => {
+          const s = e.scores || {};
+          return {
+            ...e,
+            netaTitle: e.netaTitle || '',
+            quickTags: Array.isArray(e.quickTags) ? e.quickTags : [],
+            scores: {
+              boke: s.boke ?? 17,
+              tsukkomi: s.tsukkomi ?? 17,
+              structure: s.structure ?? 17,
+              originality: s.originality ?? 17,
+              impact: s.impact ?? 17
+            }
+          };
+        })
+      }));
+
+      const watchlist = (Array.isArray(raw.watchlist) ? raw.watchlist : []).map(w => ({
+        ...w,
+        media: w.media || (parseYouTubeUrl(w.url) ? 'YouTube' : 'FANY'),
+        duration: Number(w.duration) || 30,
+        timestamps: Array.isArray(w.timestamps) ? w.timestamps : []
+      }));
+
+      const comedians = (Array.isArray(raw.comedians) ? raw.comedians : []).map(c => ({
+        ...c,
+        style: c.style || 'コンビ',
+        oshiLevel: Number(c.oshiLevel) || 4,
+        tags: Array.isArray(c.tags) ? c.tags : [],
+        relations: Array.isArray(c.relations) ? c.relations : []
+      }));
+
+      return { logs, competitions, watchlist, comedians };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appData = normalizeData(JSON.parse(raw));
+        } else {
+          appData = getSampleData();
+          saveData();
+        }
+      } catch (e) {
+        console.error('データ読み込みエラー:', e);
+        appData = getSampleData();
+      }
+      if (appData.competitions.length > 0 && !uiState.activeCompId) {
+        uiState.activeCompId = appData.competitions[0].id;
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        updateSidebarStats();
+      } catch (e) {
+        showToast('データの保存に失敗しました（容量上限の可能性があります）', 'error');
+      }
+    }
+
+    // =========================================================================
+    // ユーティリティ
+    // =========================================================================
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-600 text-white' : 'bg-surface border border-accent/50 text-white';
+      const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+      const iconColor = type === 'error' ? 'text-white' : 'text-tealAccent';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium animate-fade-in ${bgClass}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    function showConfirm(title, message, onConfirm, okText = '削除する') {
+      const overlay = document.getElementById('confirm-overlay');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      okBtn.textContent = okText;
+
+      const close = () => overlay.classList.add('hidden');
+      okBtn.onclick = () => { close(); onConfirm(); };
+      cancelBtn.onclick = close;
+      overlay.classList.remove('hidden');
+      lucide.createIcons({ nodes: [overlay] });
+    }
+
+    function openModal(htmlContent) {
+      const overlay = document.getElementById('modal-overlay');
+      const container = document.getElementById('modal-container');
+      container.innerHTML = htmlContent;
+      overlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons({ nodes: [container] });
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      if (!theaterState.isOpen) document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('クリップボードにコピーしました！');
+      } catch (err) {
+        showToast('コピーに失敗しました', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // YouTube シアタープレイヤー＆爆笑ピン＆タイムスタンプ制御
+    // =========================================================================
+    function getTheaterTargetItem() {
+      if (theaterState.sourceType === 'log') return appData.logs.find(l => l.id === theaterState.itemId) || null;
+      if (theaterState.sourceType === 'watch') return appData.watchlist.find(w => w.id === theaterState.itemId) || null;
+      return null;
+    }
+
+    function openTheater(sourceType, itemId, startSeconds = null) {
+      const item = sourceType === 'log'
+        ? appData.logs.find(l => l.id === itemId)
+        : appData.watchlist.find(w => w.id === itemId);
+      if (!item) return;
+
+      const url = sourceType === 'log' ? item.youtubeUrl : item.url;
+      const parsed = parseYouTubeUrl(url);
+      if (!parsed) {
+        showToast('有効なYouTube URLが設定されていません', 'error');
+        return;
+      }
+
+      const seekSec = startSeconds !== null ? startSeconds : (parsed.startSeconds || 0);
+      theaterState.isOpen = true;
+      theaterState.sourceType = sourceType;
+      theaterState.itemId = itemId;
+      theaterState.videoId = parsed.videoId;
+      theaterState.pendingSeek = seekSec;
+      theaterState.currentTime = seekSec;
+      theaterState.timeLocked = false;
+      theaterState.playbackRate = 1;
+
+      document.getElementById('theater-title').textContent = item.title || '無題の動画';
+      document.getElementById('theater-comedian').textContent = item.comedian || '';
+      document.getElementById('yt-error-fallback').classList.add('hidden');
+      document.getElementById('yt-fallback-link').href = `${parsed.watchUrl}&t=${seekSec}s`;
+      document.getElementById('ts-time-input').value = formatSeconds(seekSec);
+      document.getElementById('ts-text-input').value = '';
+      document.getElementById('ts-powerword-check').checked = false;
+      document.getElementById('ts-lock-indicator').classList.add('hidden');
+      updateTheaterTimeDisplays(seekSec);
+      updateSpeedButtonsUI(1);
+
+      const overlay = document.getElementById('theater-overlay');
+      overlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      renderTheaterTimestamps();
+      lucide.createIcons({ nodes: [overlay] });
+
+      if (ytApiReady && window.YT && window.YT.Player) {
+        initYouTubePlayer(parsed.videoId, seekSec);
+      } else {
+        setTimeout(() => {
+          if (theaterState.isOpen && !theaterState.player) {
+            if (window.YT && window.YT.Player) initYouTubePlayer(parsed.videoId, seekSec);
+            else showTheaterFallback('プレイヤーの読み込みに時間がかかっています。YouTube本家で開いてメモ機能をご利用ください。');
+          }
+        }, 3000);
+      }
+    }
+
+    function initYouTubePlayer(videoId, startSeconds) {
+      destroyYouTubePlayer();
+      document.getElementById('yt-player-mount').innerHTML = '<div id="yt-player-inner" class="w-full h-full"></div>';
+      try {
+        theaterState.player = new YT.Player('yt-player-inner', {
+          width: '100%',
+          height: '100%',
+          videoId,
+          playerVars: { autoplay: 1, rel: 0, modestbranding: 1, start: Math.floor(startSeconds || 0) },
+          events: {
+            onReady: (e) => {
+              if (startSeconds > 0) e.target.seekTo(startSeconds, true);
+              startTheaterPolling();
+            },
+            onError: (e) => {
+              let msg = 'この動画は埋め込み再生が制限されています。YouTube本家で観ながら右側のタイムスタンプメモをご活用ください。';
+              if (e.data === 100) msg = '動画が見つからないか、非公開に設定されています。';
+              showTheaterFallback(msg);
+            }
+          }
+        });
+      } catch (err) {
+        showTheaterFallback('プレイヤーの初期化に失敗しました。YouTube本家で開いてご利用ください。');
+      }
+    }
+
+    function showTheaterFallback(reason) {
+      document.getElementById('yt-error-reason').textContent = reason;
+      document.getElementById('yt-error-fallback').classList.remove('hidden');
+      lucide.createIcons({ nodes: [document.getElementById('yt-error-fallback')] });
+    }
+
+    function destroyYouTubePlayer() {
+      if (theaterState.pollTimer) { clearInterval(theaterState.pollTimer); theaterState.pollTimer = null; }
+      if (theaterState.player) { try { theaterState.player.destroy(); } catch (e) {} theaterState.player = null; }
+    }
+
+    function closeTheater() {
+      destroyYouTubePlayer();
+      theaterState.isOpen = false;
+      document.getElementById('theater-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+      renderMain();
+    }
+
+    function startTheaterPolling() {
+      if (theaterState.pollTimer) clearInterval(theaterState.pollTimer);
+      theaterState.pollTimer = setInterval(() => {
+        if (theaterState.player && typeof theaterState.player.getCurrentTime === 'function') {
+          const sec = Math.floor(theaterState.player.getCurrentTime() || 0);
+          theaterState.currentTime = sec;
+          updateTheaterTimeDisplays(sec);
+          if (!theaterState.timeLocked) document.getElementById('ts-time-input').value = formatSeconds(sec);
+        }
+      }, 500);
+    }
+
+    function updateTheaterTimeDisplays(sec) {
+      const f = formatSeconds(sec);
+      document.getElementById('theater-current-time-badge').textContent = f;
+      document.getElementById('theater-capture-label').textContent = `${f} を取得`;
+    }
+
+    function theaterSeekRelative(delta) {
+      if (theaterState.player && typeof theaterState.player.getCurrentTime === 'function') {
+        const next = Math.max(0, (theaterState.player.getCurrentTime() || 0) + delta);
+        theaterState.player.seekTo(next, true);
+        theaterState.currentTime = Math.floor(next);
+        updateTheaterTimeDisplays(theaterState.currentTime);
+      }
+    }
+
+    function theaterSeekTo(seconds) {
+      const sec = Math.max(0, Number(seconds) || 0);
+      theaterState.currentTime = sec;
+      updateTheaterTimeDisplays(sec);
+      if (theaterState.player && typeof theaterState.player.seekTo === 'function') {
+        theaterState.player.seekTo(sec, true);
+        if (typeof theaterState.player.playVideo === 'function') theaterState.player.playVideo();
+      } else {
+        showToast('アプリ内プレイヤーが利用できないため外部リンクから開いてください', 'error');
+      }
+    }
+
+    function theaterTogglePlay() {
+      if (!theaterState.player || typeof theaterState.player.getPlayerState !== 'function') return;
+      if (theaterState.player.getPlayerState() === YT.PlayerState.PLAYING) theaterState.player.pauseVideo();
+      else theaterState.player.playVideo();
+    }
+
+    function theaterSetSpeed(rate) {
+      theaterState.playbackRate = rate;
+      updateSpeedButtonsUI(rate);
+      if (theaterState.player && typeof theaterState.player.setPlaybackRate === 'function') {
+        theaterState.player.setPlaybackRate(rate);
+        showToast(`再生速度を ${rate}x に変更しました`);
+      }
+    }
+
+    function updateSpeedButtonsUI(activeRate) {
+      document.querySelectorAll('#theater-speed-group button').forEach(btn => {
+        const r = parseFloat(btn.getAttribute('data-speed'));
+        btn.className = `px-2 py-1 rounded text-[11px] font-bold transition-colors ${r === activeRate ? 'bg-surfaceHover text-accent' : 'text-subtext hover:text-white'}`;
+      });
+    }
+
+    function addLaughPin() {
+      const item = getTheaterTargetItem();
+      if (!item) return;
+      if (theaterState.player && typeof theaterState.player.getCurrentTime === 'function') {
+        theaterState.currentTime = Math.floor(theaterState.player.getCurrentTime() || 0);
+      }
+      if (!Array.isArray(item.timestamps)) item.timestamps = [];
+      item.timestamps.push({
+        id: generateId('ts'),
+        time: theaterState.currentTime,
+        text: '🔥 爆笑ポイント(笑)',
+        isPowerWord: false
+      });
+      item.timestamps.sort((a, b) => a.time - b.time);
+      saveData();
+      renderTheaterTimestamps();
+      showToast(`${formatSeconds(theaterState.currentTime)} に爆笑ピンを打ちました！`);
+    }
+
+    function openCurrentTimeInYouTube() {
+      if (!theaterState.videoId) return;
+      window.open(`https://www.youtube.com/watch?v=${theaterState.videoId}&t=${Math.floor(theaterState.currentTime)}s`, '_blank', 'noopener,noreferrer');
+    }
+
+    function captureCurrentTime(focusText = false) {
+      if (theaterState.player && typeof theaterState.player.getCurrentTime === 'function') {
+        theaterState.currentTime = Math.floor(theaterState.player.getCurrentTime() || 0);
+      }
+      document.getElementById('ts-time-input').value = formatSeconds(theaterState.currentTime);
+      theaterState.timeLocked = true;
+      document.getElementById('ts-lock-indicator').classList.remove('hidden');
+
+      if (document.getElementById('theater-autopause').checked && theaterState.player && typeof theaterState.player.pauseVideo === 'function') {
+        theaterState.player.pauseVideo();
+      }
+      if (focusText) document.getElementById('ts-text-input').focus();
+    }
+
+    document.getElementById('ts-text-input').addEventListener('focus', () => { if (!theaterState.timeLocked) captureCurrentTime(false); });
+    document.getElementById('ts-time-input').addEventListener('focus', () => {
+      theaterState.timeLocked = true;
+      document.getElementById('ts-lock-indicator').classList.remove('hidden');
+    });
+
+    document.getElementById('theater-ts-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = getTheaterTargetItem();
+      if (!item) return;
+      const text = document.getElementById('ts-text-input').value.trim();
+      if (!text) { showToast('メモ内容を入力してください', 'error'); return; }
+
+      const timeSec = parseTimeInput(document.getElementById('ts-time-input').value);
+      const isPowerWord = document.getElementById('ts-powerword-check').checked;
+
+      if (!Array.isArray(item.timestamps)) item.timestamps = [];
+      item.timestamps.push({ id: generateId('ts'), time: timeSec, text, isPowerWord });
+      item.timestamps.sort((a, b) => a.time - b.time);
+
+      saveData();
+      document.getElementById('ts-text-input').value = '';
+      document.getElementById('ts-powerword-check').checked = false;
+      theaterState.timeLocked = false;
+      document.getElementById('ts-lock-indicator').classList.add('hidden');
+      renderTheaterTimestamps();
+      showToast(`${formatSeconds(timeSec)} のメモを追加しました`);
+
+      if (document.getElementById('theater-autopause').checked && theaterState.player && typeof theaterState.player.playVideo === 'function') {
+        theaterState.player.playVideo();
+      }
+    });
+
+    function renderTheaterTimestamps() {
+      const listEl = document.getElementById('theater-ts-list');
+      const item = getTheaterTargetItem();
+      if (!item || !item.timestamps || item.timestamps.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <i data-lucide="bookmark-plus" class="w-8 h-8 text-subtext/40 mx-auto mb-2"></i>
+            <p class="text-xs font-bold text-white mb-1">タイムスタンプメモはまだありません</p>
+            <p class="text-[11px] text-subtext leading-relaxed">笑った瞬間に「爆笑ピン(笑)」を押すか、上の欄からメモを残しましょう。</p>
+          </div>`;
+        lucide.createIcons({ nodes: [listEl] });
+        return;
+      }
+      const sorted = [...item.timestamps].sort((a, b) => a.time - b.time);
+      listEl.innerHTML = sorted.map(ts => `
+        <div class="bg-surface border ${ts.isPowerWord ? 'border-accent/40' : 'border-border'} rounded-xl p-2.5 flex items-start gap-2.5">
+          <button type="button" onclick="theaterSeekTo(${ts.time})" class="font-mono text-xs font-bold px-2 py-1 rounded-lg bg-accent/15 hover:bg-accent text-accent hover:text-base transition-colors shrink-0">
+            ${formatSeconds(ts.time)}
+          </button>
+          <div class="flex-1 min-w-0 pt-0.5">
+            <p class="text-xs text-gray-200 leading-relaxed break-words">${ts.isPowerWord ? '<span class="text-accent font-bold mr-1">★</span>' : ''}${escapeHtml(ts.text)}</p>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <a href="https://www.youtube.com/watch?v=${theaterState.videoId}&t=${ts.time}s" target="_blank" rel="noopener noreferrer" class="p-1 rounded text-subtext hover:text-white" title="YouTube本家で開く">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+            <button type="button" onclick="toggleTsPowerWord('${ts.id}')" class="p-1 rounded ${ts.isPowerWord ? 'text-accent' : 'text-subtext hover:text-accent'}" title="パワーワード切替">
+              <i data-lucide="star" class="w-3.5 h-3.5 ${ts.isPowerWord ? 'fill-accent' : ''}"></i>
+            </button>
+            <button type="button" onclick="deleteTheaterTimestamp('${ts.id}')" class="p-1 rounded text-subtext hover:text-red-400" title="削除">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons({ nodes: [listEl] });
+    }
+
+    function toggleTsPowerWord(tsId) {
+      const item = getTheaterTargetItem();
+      if (!item || !item.timestamps) return;
+      const ts = item.timestamps.find(t => t.id === tsId);
+      if (ts) { ts.isPowerWord = !ts.isPowerWord; saveData(); renderTheaterTimestamps(); }
+    }
+
+    function deleteTheaterTimestamp(tsId) {
+      const item = getTheaterTargetItem();
+      if (!item || !item.timestamps) return;
+      item.timestamps = item.timestamps.filter(t => t.id !== tsId);
+      saveData();
+      renderTheaterTimestamps();
+    }
+
+    // =========================================================================
+    // ナビゲーション描画
+    // =========================================================================
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = TABS.map(tab => {
+        const active = uiState.activeTab === tab.id;
+        return `
+          <button onclick="switchTab('${tab.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            active ? 'bg-accent/15 text-accent border border-accent/30 shadow-sm' : 'text-subtext hover:text-white hover:bg-surfaceHover border border-transparent'
+          }">
+            <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+            <span>${tab.label}</span>
+          </button>`;
+      }).join('');
+
+      mobileNav.innerHTML = `
+        <div class="grid grid-cols-5 h-16">
+          ${TABS.map(tab => {
+            const active = uiState.activeTab === tab.id;
+            return `
+              <button onclick="switchTab('${tab.id}')" class="flex flex-col items-center justify-center gap-1 transition-colors ${active ? 'text-accent' : 'text-subtext hover:text-white'}">
+                <i data-lucide="${tab.icon}" class="w-5 h-5 ${active ? 'scale-110' : ''} transition-transform"></i>
+                <span class="text-[10px] font-bold tracking-tight">${tab.label}</span>
+              </button>`;
+          }).join('')}
+        </div>`;
+
+      updateSidebarStats();
+      lucide.createIcons({ nodes: [desktopNav, mobileNav] });
+    }
+
+    function updateSidebarStats() {
+      const el = document.getElementById('sidebar-log-count');
+      if (el) el.textContent = `${appData.logs.length} 件`;
+    }
+
+    function switchTab(tabId) {
+      uiState.activeTab = tabId;
+      renderNavigation();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMain() {
+      const container = document.getElementById('main-content');
+      if (uiState.activeTab === 'home') renderHomeTab(container);
+      else if (uiState.activeTab === 'logs') renderLogsTab(container);
+      else if (uiState.activeTab === 'watchlist') renderWatchlistTab(container);
+      else if (uiState.activeTab === 'judge') renderJudgeTab(container);
+      else if (uiState.activeTab === 'comedians') renderComediansTab(container);
+      lucide.createIcons({ nodes: [container] });
+    }
+
+    // =========================================================================
+    // TAB 1: ホーム（気が利くダッシュボード）
+    // =========================================================================
+    function getAllPowerWords() {
+      const list = [];
+      appData.logs.forEach(log => {
+        const yt = parseYouTubeUrl(log.youtubeUrl);
+        if (log.powerWord && log.powerWord.trim()) {
+          list.push({ logId: log.id, text: log.powerWord, comedian: log.comedian, title: log.title, time: null, hasYoutube: !!yt });
+        }
+        (log.timestamps || []).forEach(ts => {
+          if (ts.isPowerWord && ts.text.trim()) {
+            list.push({ logId: log.id, text: ts.text, comedian: log.comedian, title: log.title, time: ts.time, hasYoutube: !!yt });
+          }
+        });
+      });
+      return list;
+    }
+
+    function computeSmartSuggestion(forceNew = false) {
+      const candidates = [];
+      // あとで観るから候補収集
+      appData.watchlist.forEach(w => {
+        candidates.push({
+          source: 'watch',
+          id: w.id,
+          title: w.title,
+          comedian: w.comedian,
+          duration: Number(w.duration) || 30,
+          media: w.media || 'YouTube',
+          url: w.url || '',
+          memo: w.memo || '',
+          rating: 0,
+          tags: [w.media || '']
+        });
+      });
+      // 高評価ログから候補収集
+      appData.logs.filter(l => l.rating >= 4 || l.favorite).forEach(l => {
+        candidates.push({
+          source: 'log',
+          id: l.id,
+          title: l.title,
+          comedian: l.comedian,
+          duration: Number(l.duration) || 15,
+          media: l.media,
+          url: l.youtubeUrl || '',
+          memo: l.memo || '',
+          rating: l.rating,
+          tags: l.tags || []
+        });
+      });
+
+      if (candidates.length === 0) return null;
+
+      let pool = candidates.filter(c => {
+        if (uiState.pickDuration === 'short' && c.duration > 10) return false;
+        if (uiState.pickDuration === 'medium' && (c.duration <= 10 || c.duration > 35)) return false;
+        if (uiState.pickDuration === 'long' && c.duration <= 35) return false;
+
+        const text = `${c.title} ${c.media} ${c.tags.join(' ')} ${c.memo}`.toLowerCase();
+        if (uiState.pickMood === 'laugh' && !(c.rating >= 5 || text.includes('腹ちぎれた') || text.includes('爆笑'))) return false;
+        if (uiState.pickMood === 'talk' && !(text.includes('ラジオ') || text.includes('トーク') || text.includes('作業用') || text.includes('youtube'))) return false;
+        if (uiState.pickMood === 'neta' && !(text.includes('漫才') || text.includes('コント') || text.includes('単独') || text.includes('ネタ'))) return false;
+        if (uiState.pickMood === 'repeat' && c.source !== 'log') return false;
+        return true;
+      });
+
+      if (pool.length === 0) pool = candidates; // 条件厳しすぎる場合は全体からフォールバック
+
+      if (forceNew && uiState.pickedSuggestion && pool.length > 1) {
+        pool = pool.filter(c => c.id !== uiState.pickedSuggestion.id);
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function setPickFilter(key, val) {
+      uiState[key] = val;
+      uiState.pickedSuggestion = computeSmartSuggestion(false);
+      renderMain();
+    }
+
+    function repickSuggestion() {
+      uiState.pickedSuggestion = computeSmartSuggestion(true);
+      renderMain();
+    }
+
+    function repickPowerWord() {
+      const pws = getAllPowerWords();
+      if (pws.length === 0) return;
+      uiState.pickedPowerWord = pws[Math.floor(Math.random() * pws.length)];
+      renderMain();
+    }
+
+    function renderHomeTab(container) {
+      // 期限3日以内の配信アラート抽出
+      const nowMs = Date.now();
+      const urgentWatch = appData.watchlist.filter(w => {
+        if (!w.deadline) return false;
+        const diff = new Date(w.deadline).getTime() - nowMs;
+        return diff > 0 && diff <= 3 * 86400000;
+      }).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+      // 今日の1本
+      if (!uiState.pickedSuggestion) uiState.pickedSuggestion = computeSmartSuggestion(false);
+      const sug = uiState.pickedSuggestion;
+      const sugYt = sug ? parseYouTubeUrl(sug.url) : null;
+
+      // 今日のパワーワード
+      const allPws = getAllPowerWords();
+      if (!uiState.pickedPowerWord && allPws.length > 0) {
+        uiState.pickedPowerWord = allPws[Math.floor(Math.random() * allPws.length)];
+      }
+      const pw = uiState.pickedPowerWord;
+
+      // アナリティクス集計
+      const currentMonth = new Date().toISOString().slice(0, 7);
+      const monthCount = appData.logs.filter(l => (l.date || '').startsWith(currentMonth)).length;
+
+      const mediaCounts = {};
+      const comedianCounts = {};
+      appData.logs.forEach(l => {
+        mediaCounts[l.media] = (mediaCounts[l.media] || 0) + 1;
+        if (l.comedian) {
+          const name = l.comedian.trim();
+          comedianCounts[name] = (comedianCounts[name] || 0) + 1;
+        }
+      });
+      const mediaEntries = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1]);
+      const maxMediaCount = mediaEntries[0]?.[1] || 1;
+      const topComedians = Object.entries(comedianCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      container.innerHTML = `
+        <div class="animate-fade-in space-y-6">
+          <!-- 配信期限アラートバナー（該当あり時のみ） -->
+          ${urgentWatch.length > 0 ? `
+            <div class="bg-gradient-to-r from-red-950/60 via-surface to-surface border border-red-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 animate-pulse">
+                  <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-black text-red-400 tracking-wide">配信期限が迫っています（${urgentWatch.length}件）</div>
+                  <div class="text-sm font-bold text-white mt-0.5">${escapeHtml(urgentWatch[0].title)} <span class="text-xs font-normal text-subtext">- ${escapeHtml(urgentWatch[0].comedian)}</span></div>
+                </div>
+              </div>
+              <button onclick="switchTab('watchlist')" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shrink-0 transition-colors">
+                あとで観るを確認
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- 今日の1本 スマート提案ウィジェット -->
+          <section class="bg-surface border border-border rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-accent"></i>
+                <h2 class="text-lg font-black text-white">今日の1本</h2>
+              </div>
+              <button onclick="repickSuggestion()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-base hover:bg-surfaceHover border border-border text-xs font-bold text-subtext hover:text-white transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-accent"></i>
+                <span>引き直す</span>
+              </button>
+            </div>
+
+            <!-- 条件チップ -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold text-subtext mr-1">時間:</span>
+                ${[
+                  { id: 'any', label: 'おまかせ' },
+                  { id: 'short', label: '5分サクッと' },
+                  { id: 'medium', label: '15〜30分' },
+                  { id: 'long', label: 'がっつり長尺' }
+                ].map(d => `
+                  <button onclick="setPickFilter('pickDuration', '${d.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors ${
+                    uiState.pickDuration === d.id ? 'bg-accent text-base border-accent' : 'bg-base text-subtext border-border hover:text-white'
+                  }">${d.label}</button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold text-subtext mr-1">気分:</span>
+                ${[
+                  { id: 'any', label: 'なんでも' },
+                  { id: 'laugh', label: '大爆笑したい' },
+                  { id: 'talk', label: 'トーク垂れ流し' },
+                  { id: 'neta', label: 'ネタ鑑賞' },
+                  { id: 'repeat', label: 'リピート' }
+                ].map(m => `
+                  <button onclick="setPickFilter('pickMood', '${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors ${
+                    uiState.pickMood === m.id ? 'bg-tealAccent text-base border-tealAccent' : 'bg-base text-subtext border-border hover:text-white'
+                  }">${m.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${sug ? `
+              <div class="bg-base/80 border border-border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-black ${sug.source === 'watch' ? 'bg-tealAccent/20 text-tealAccent' : 'bg-accent/20 text-accent'}">
+                      ${sug.source === 'watch' ? 'あとで観るから' : '過去の高評価から'}
+                    </span>
+                    <span class="text-[11px] text-subtext font-medium">${escapeHtml(sug.media)} / 約${sug.duration}分</span>
+                  </div>
+                  <div class="text-xs font-bold text-accent">${escapeHtml(sug.comedian)}</div>
+                  <h3 class="text-base font-black text-white leading-snug">${escapeHtml(sug.title)}</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${sugYt ? `
+                    <button onclick="openTheater('${sug.source}', '${sug.id}')" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i>シアターで観る
+                    </button>
+                  ` : (sug.url ? `
+                    <a href="${escapeHtml(sug.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-accent hover:bg-accentHover text-base text-xs font-bold flex items-center gap-1.5 transition-colors">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>視聴ページへ
+                    </a>
+                  ` : `
+                    <button onclick="switchTab('${sug.source === 'watch' ? 'watchlist' : 'logs'}')" class="px-4 py-2.5 rounded-xl bg-surfaceHover hover:bg-border text-white text-xs font-bold transition-colors">
+                      詳細を見る
+                    </button>
+                  `)}
+                </div>
+              </div>
+            ` : `
+              <div class="bg-base/50 border border-dashed border-border rounded-xl p-6 text-center text-xs text-subtext">
+                ログや「あとで観る」を追加すると、ここに今日の1本が提案されます。
+              </div>
+            `}
+          </section>
+
+          <!-- 今日のパワーワード -->
+          ${pw ? `
+            <section class="bg-gradient-to-br from-surface via-surface to-amber-950/20 border border-accent/30 rounded-2xl p-5 relative overflow-hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-black text-accent tracking-widest uppercase flex items-center gap-1.5">
+                  <i data-lucide="quote" class="w-3.5 h-3.5"></i> TODAY'S POWER WORD
+                </span>
+                <button onclick="repickPowerWord()" class="p-1.5 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover" title="別の名言を表示">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <p class="text-base sm:text-lg font-black text-amber-100 leading-relaxed mb-3">${escapeHtml(pw.text)}</p>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="text-subtext truncate"><b class="text-white">${escapeHtml(pw.comedian)}</b> — ${escapeHtml(pw.title)}</span>
+                ${pw.hasYoutube ? `
+                  <button onclick="openTheater('log', '${pw.logId}', ${pw.time || 0})" class="px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 font-bold shrink-0 flex items-center gap-1 transition-colors">
+                    <i data-lucide="play" class="w-3 h-3 fill-current"></i>${pw.time !== null ? formatSeconds(pw.time) : '再生'}
+                  </button>
+                ` : ''}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- マイ・お笑いアナリティクス -->
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- 左：サマリー＆形式別グラフ -->
+            <div class="bg-surface border border-border rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-tealAccent"></i>マイ・お笑い統計
+                </h3>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="text-subtext">今月 <b class="text-tealAccent text-sm">${monthCount}</b>本</span>
+                  <span class="text-subtext">累計 <b class="text-accent text-sm">${appData.logs.length}</b>本</span>
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                ${mediaEntries.length === 0 ? `<p class="text-xs text-subtext py-4 text-center">データがありません</p>` : mediaEntries.map(([media, count]) => {
+                  const pct = Math.round((count / maxMediaCount) * 100);
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-xs">
+                        <span class="text-gray-300 font-medium">${escapeHtml(media)}</span>
+                        <span class="font-bold text-white">${count}件</span>
+                      </div>
+                      <div class="w-full h-2 bg-base rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-amber-500 to-tealAccent rounded-full" style="width: ${pct}%"></div>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 右：よく観ている芸人TOP5 -->
+            <div class="bg-surface border border-border rounded-2xl p-5 space-y-4">
+              <h3 class="text-sm font-black text-white flex items-center gap-2">
+                <i data-lucide="crown" class="w-4 h-4 text-accent"></i>よく観ている芸人 TOP5
+              </h3>
+              <div class="space-y-2">
+                ${topComedians.length === 0 ? `<p class="text-xs text-subtext py-4 text-center">データがありません</p>` : topComedians.map(([name, count], idx) => `
+                  <button onclick="jumpToComedianLogs('${escapeHtml(name)}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-base/70 hover:bg-surfaceHover border border-border/60 transition-colors text-left">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${idx === 0 ? 'bg-accent text-base' : 'bg-surface text-subtext border border-border'}">${idx + 1}</span>
+                      <span class="text-sm font-bold text-white truncate">${escapeHtml(name)}</span>
+                    </div>
+                    <span class="text-xs font-bold text-accent shrink-0">${count} 本</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: 鑑賞ログ（YouTube oEmbed自動補完・リアクションチップ・辞典モード）
+    // =========================================================================
+    async function handleQuickYouTubeWatch(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-yt-url');
+      const btn = document.getElementById('quick-yt-btn');
+      const url = input.value.trim();
+      const parsed = parseYouTubeUrl(url);
+      if (!parsed) { showToast('有効なYouTube URLを貼り付けてください', 'error'); return; }
+
+      const existing = appData.logs.find(l => {
+        const p = parseYouTubeUrl(l.youtubeUrl);
+        return p && p.videoId === parsed.videoId;
+      });
+      if (existing) {
+        input.value = '';
+        openTheater('log', existing.id, parsed.startSeconds);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '取得中...';
+      const meta = await fetchYouTubeOEmbed(url);
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i><span>観ながらメモ</span>';
+      lucide.createIcons({ nodes: [btn] });
+
+      const newLog = {
+        id: generateId('log'),
+        comedian: meta?.author || 'YouTube（後で編集）',
+        title: meta?.title || `YouTube動画 (${parsed.videoId})`,
+        media: 'YouTube',
+        tags: ['YouTube'],
+        date: new Date().toISOString().split('T')[0],
+        rating: 4,
+        duration: 15,
+        powerWord: '',
+        memo: '',
+        youtubeUrl: url,
+        timestamps: [],
+        favorite: false,
+        createdAt: Date.now()
+      };
+      appData.logs.unshift(newLog);
+      saveData();
+      input.value = '';
+      renderMain();
+      openTheater('log', newLog.id, parsed.startSeconds);
+      showToast(meta?.title ? 'タイトルを自動取得してシアターを起動しました！' : 'ログを作成してシアターを起動しました！');
+    }
+
+    function renderLogsTab(container) {
+      const q = uiState.logSearch.trim().toLowerCase();
+      let powerWordItems = [];
+      if (uiState.logViewMode === 'powerwords') {
+        appData.logs.forEach(log => {
+          if (uiState.logMedia !== 'all' && log.media !== uiState.logMedia) return;
+          if (uiState.logFavOnly && !log.favorite) return;
+          const yt = parseYouTubeUrl(log.youtubeUrl);
+          if (log.powerWord && log.powerWord.trim()) {
+            const match = `${log.comedian} ${log.title} ${log.powerWord} ${(log.tags || []).join(' ')}`.toLowerCase();
+            if (!q || match.includes(q)) powerWordItems.push({ logId: log.id, text: log.powerWord, comedian: log.comedian, title: log.title, time: null, hasYoutube: !!yt });
+          }
+          (log.timestamps || []).forEach(ts => {
+            if (ts.isPowerWord && ts.text.trim()) {
+              const match = `${log.comedian} ${log.title} ${ts.text} ${(log.tags || []).join(' ')}`.toLowerCase();
+              if (!q || match.includes(q)) powerWordItems.push({ logId: log.id, text: ts.text, comedian: log.comedian, title: log.title, time: ts.time, hasYoutube: !!yt });
+            }
+          });
+        });
+      }
+
+      let filtered = appData.logs.filter(log => {
+        if (uiState.logMedia !== 'all' && log.media !== uiState.logMedia) return false;
+        if (uiState.logFavOnly && !log.favorite) return false;
+        if (q) {
+          const tsText = (log.timestamps || []).map(t => t.text).join(' ');
+          const target = `${log.comedian} ${log.title} ${log.powerWord} ${log.memo} ${tsText} ${(log.tags || []).join(' ')}`.toLowerCase();
+          if (!target.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (uiState.logSort === 'rating_desc' && b.rating !== a.rating) return b.rating - a.rating;
+        return (b.date || '').localeCompare(a.date || '') || (b.createdAt - a.createdAt);
+      });
+
+      container.innerHTML = `
+        <div class="animate-fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+              鑑賞ログ
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-surface border border-border text-subtext">${uiState.logViewMode === 'powerwords' ? powerWordItems.length : filtered.length}件</span>
+            </h2>
+            <div class="flex items-center gap-2">
+              <div class="bg-surface border border-border rounded-xl p-1 flex items-center">
+                <button onclick="setLogViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${uiState.logViewMode === 'list' ? 'bg-accent text-base' : 'text-subtext hover:text-white'}">一覧</button>
+                <button onclick="setLogViewMode('powerwords')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1 ${uiState.logViewMode === 'powerwords' ? 'bg-accent text-base' : 'text-subtext hover:text-white'}">
+                  <i data-lucide="quote" class="w-3.5 h-3.5"></i>名言辞典
+                </button>
+              </div>
+              <button onclick="openLogModal()" class="flex items-center gap-1.5 bg-accent hover:bg-accentHover text-base font-bold px-4 py-2.5 rounded-xl text-sm shadow-lg shadow-amber-500/20 shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>記録する</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- YouTubeクイック視聴＆自動入力バー -->
+          <form onsubmit="handleQuickYouTubeWatch(event)" class="bg-gradient-to-r from-surface via-surface to-red-950/20 border border-border hover:border-red-500/40 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 transition-colors">
+            <div class="flex items-center gap-2 text-xs font-bold text-red-400 shrink-0 px-1">
+              <i data-lucide="youtube" class="w-5 h-5"></i><span>YouTube即メモ</span>
+            </div>
+            <input type="url" id="quick-yt-url" placeholder="YouTube URLを貼るとタイトル自動取得＆シアター起動..."
+              class="flex-1 bg-base border border-border rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-subtext/60 focus:outline-none focus:border-red-500/60">
+            <button type="submit" id="quick-yt-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i><span>観ながらメモ</span>
+            </button>
+          </form>
+
+          <!-- 検索＆フィルタ -->
+          <div class="bg-surface border border-border rounded-2xl p-3.5 flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-subtext absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${escapeHtml(uiState.logSearch)}" oninput="updateLogFilter('logSearch', this.value)"
+                placeholder="芸人名、ネタ名、パワーワード、タグで検索..."
+                class="w-full bg-base border border-border rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-subtext/60 focus:outline-none focus:border-accent">
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="updateLogFilter('logMedia', this.value)" class="bg-base border border-border rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-accent">
+                <option value="all" ${uiState.logMedia === 'all' ? 'selected' : ''}>すべての媒体</option>
+                ${MEDIA_CATEGORIES.map(m => `<option value="${m}" ${uiState.logMedia === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+              <select onchange="updateLogFilter('logSort', this.value)" class="bg-base border border-border rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-accent">
+                <option value="date_desc" ${uiState.logSort === 'date_desc' ? 'selected' : ''}>新しい順</option>
+                <option value="rating_desc" ${uiState.logSort === 'rating_desc' ? 'selected' : ''}>爆笑度順</option>
+              </select>
+              <button onclick="updateLogFilter('logFavOnly', !uiState.logFavOnly)" class="px-3 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 ${
+                uiState.logFavOnly ? 'bg-amber-500/20 border-accent text-accent' : 'bg-base border-border text-subtext hover:text-white'
+              }">
+                <i data-lucide="star" class="w-3.5 h-3.5 ${uiState.logFavOnly ? 'fill-accent' : ''}"></i>お気に入り
+              </button>
+            </div>
+          </div>
+
+          <!-- リスト本体 -->
+          ${uiState.logViewMode === 'powerwords' ? (
+            powerWordItems.length === 0 ? `
+              <div class="bg-surface/50 border border-dashed border-border rounded-2xl p-12 text-center text-xs text-subtext">登録されたパワーワードがありません。</div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${powerWordItems.map(pw => `
+                  <div class="bg-gradient-to-br from-surface to-base border border-accent/30 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                      ${pw.hasYoutube ? `
+                        <button onclick="openTheater('log', '${pw.logId}', ${pw.time || 0})" class="mb-2 inline-flex items-center gap-1 font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 transition-colors">
+                          <i data-lucide="play" class="w-3 h-3 fill-current"></i>${pw.time !== null ? formatSeconds(pw.time) + ' から再生' : '動画を再生'}
+                        </button>
+                      ` : ''}
+                      <p class="text-base font-bold text-amber-100 leading-relaxed mb-4">${escapeHtml(pw.text)}</p>
+                    </div>
+                    <div class="flex items-end justify-between border-t border-border/60 pt-3">
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-white truncate">${escapeHtml(pw.comedian)}</div>
+                        <div class="text-xs text-subtext truncate">${escapeHtml(pw.title)}</div>
+                      </div>
+                      <button onclick="openLogModal('${pw.logId}')" class="p-1.5 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `
+          ) : (
+            filtered.length === 0 ? `
+              <div class="bg-surface/50 border border-dashed border-border rounded-2xl p-12 text-center text-xs text-subtext">条件に一致する鑑賞ログがありません。</div>
+            ` : `
+              <div class="space-y-4">
+                ${filtered.map(log => {
+                  const yt = parseYouTubeUrl(log.youtubeUrl);
+                  const timestamps = Array.isArray(log.timestamps) ? [...log.timestamps].sort((a, b) => a.time - b.time) : [];
+                  const isExpanded = uiState.expandedTsLogIds.has(log.id);
+                  const visibleTs = isExpanded ? timestamps : timestamps.slice(0, 4);
+
+                  return `
+                    <article class="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-sm">
+                      <div class="flex items-start justify-between gap-3 mb-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-base border border-border text-subtext">${escapeHtml(log.media)}</span>
+                          <span class="text-xs text-subtext">${escapeHtml(log.date || '')}</span>
+                          <div class="flex items-center gap-0.5 ml-1">
+                            ${[1,2,3,4,5].map(n => `<i data-lucide="flame" class="w-3.5 h-3.5 ${n <= log.rating ? 'text-accent fill-accent' : 'text-border'}"></i>`).join('')}
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button onclick="toggleLogFavorite('${log.id}')" class="p-1.5 rounded-lg ${log.favorite ? 'text-accent' : 'text-subtext hover:text-white'}"><i data-lucide="star" class="w-4 h-4 ${log.favorite ? 'fill-accent' : ''}"></i></button>
+                          <button onclick="openLogModal('${log.id}')" class="p-1.5 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          <button onclick="deleteLog('${log.id}')" class="p-1.5 rounded-lg text-subtext hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col sm:flex-row gap-4">
+                        ${yt ? `
+                          <div class="sm:w-52 shrink-0 space-y-2">
+                            <div onclick="openTheater('log', '${log.id}')" class="relative aspect-video rounded-xl overflow-hidden bg-black border border-border cursor-pointer group">
+                              <img src="${yt.thumbnailUrl}" alt="サムネ" onerror="this.src='https://placehold.co/320x180/16191F/9CA3AF?text=YouTube'" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                              <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-lg"><i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i></div>
+                              </div>
+                            </div>
+                            <button onclick="openTheater('log', '${log.id}')" class="w-full py-1.5 px-3 rounded-xl bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>シアター＆メモ
+                            </button>
+                          </div>
+                        ` : ''}
+
+                        <div class="flex-1 min-w-0">
+                          <div class="text-xs font-bold text-accent mb-0.5">${escapeHtml(log.comedian)}</div>
+                          <h3 class="text-base sm:text-lg font-bold text-white leading-snug mb-2.5">${escapeHtml(log.title)}</h3>
+
+                          ${log.powerWord ? `
+                            <div class="bg-amber-500/10 border-l-4 border-accent rounded-r-xl px-3.5 py-2 mb-2.5">
+                              <p class="text-sm font-bold text-amber-100 leading-relaxed">${escapeHtml(log.powerWord)}</p>
+                            </div>
+                          ` : ''}
+
+                          ${log.memo ? `<p class="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap mb-2.5">${escapeHtml(log.memo)}</p>` : ''}
+
+                          ${timestamps.length > 0 ? `
+                            <div class="bg-base/70 border border-border/80 rounded-xl p-2.5 mb-2.5 flex flex-wrap gap-1.5">
+                              ${visibleTs.map(ts => `
+                                <button onclick="openTheater('log', '${log.id}', ${ts.time})" class="inline-flex items-center gap-1.5 max-w-full px-2 py-1 rounded-lg bg-surface hover:bg-surfaceHover border ${ts.isPowerWord ? 'border-accent/40' : 'border-border'} text-xs text-left">
+                                  <span class="font-mono font-bold text-accent shrink-0">${formatSeconds(ts.time)}</span>
+                                  <span class="text-gray-200 truncate max-w-[180px]">${ts.isPowerWord ? '★' : ''}${escapeHtml(ts.text)}</span>
+                                </button>
+                              `).join('')}
+                              ${timestamps.length > 4 ? `
+                                <button onclick="toggleExpandTs('${log.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-subtext hover:text-white bg-surface border border-border">
+                                  ${isExpanded ? '閉じる' : `+他${timestamps.length - 4}件`}
+                                </button>
+                              ` : ''}
+                            </div>
+                          ` : ''}
+
+                          ${log.tags && log.tags.length > 0 ? `
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                              ${log.tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-base text-tealAccent/90 border border-border/70">#${escapeHtml(t)}</span>`).join('')}
+                            </div>
+                          ` : ''}
+                        </div>
+                      </div>
+                    </article>`;
+                }).join('')}
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    function toggleExpandTs(id) {
+      if (uiState.expandedTsLogIds.has(id)) uiState.expandedTsLogIds.delete(id);
+      else uiState.expandedTsLogIds.add(id);
+      renderMain();
+    }
+    function setLogViewMode(m) { uiState.logViewMode = m; renderMain(); }
+    function updateLogFilter(k, v) { uiState[k] = v; renderMain(); }
+    function toggleLogFavorite(id) { const l = appData.logs.find(x => x.id === id); if (l) { l.favorite = !l.favorite; saveData(); renderMain(); } }
+    function deleteLog(id) {
+      showConfirm('鑑賞ログの削除', 'この鑑賞ログを削除しますか？', () => {
+        appData.logs = appData.logs.filter(l => l.id !== id);
+        saveData(); renderMain(); showToast('削除しました');
+      });
+    }
+
+    async function handleFormYouTubeInput(urlInputId, previewId, titleInputId, comedianInputId) {
+      const url = document.getElementById(urlInputId).value;
+      const box = document.getElementById(previewId);
+      const parsed = parseYouTubeUrl(url);
+      if (!parsed) { box.innerHTML = ''; return; }
+
+      box.innerHTML = `
+        <div class="mt-2 flex items-center gap-3 bg-base border border-border rounded-xl p-2">
+          <img src="${parsed.thumbnailUrl}" alt="サムネ" class="w-24 aspect-video object-cover rounded-lg bg-black shrink-0">
+          <div class="min-w-0 text-[11px]">
+            <div class="font-bold text-tealAccent flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>YouTube認識OK</div>
+            <div class="text-subtext font-mono truncate">ID: ${parsed.videoId}</div>
+          </div>
+        </div>`;
+      lucide.createIcons({ nodes: [box] });
+
+      // 空欄のときだけoEmbedで静かに自動補完
+      const titleEl = document.getElementById(titleInputId);
+      const comEl = document.getElementById(comedianInputId);
+      if ((titleEl && !titleEl.value.trim()) || (comEl && !comEl.value.trim())) {
+        const meta = await fetchYouTubeOEmbed(url);
+        if (meta) {
+          if (titleEl && !titleEl.value.trim() && meta.title) titleEl.value = meta.title;
+          if (comEl && !comEl.value.trim() && meta.author) comEl.value = meta.author;
+        }
+      }
+    }
+
+    function openLogModal(editId = null, fromWatchItem = null) {
+      const existing = editId ? appData.logs.find(l => l.id === editId) : null;
+      const isWatchYt = fromWatchItem && parseYouTubeUrl(fromWatchItem.url);
+      const data = existing || {
+        comedian: fromWatchItem ? fromWatchItem.comedian : '',
+        title: fromWatchItem ? fromWatchItem.title : '',
+        media: isWatchYt ? 'YouTube' : (fromWatchItem ? '配信アーカイブ' : 'YouTube'),
+        tags: [],
+        date: new Date().toISOString().split('T')[0],
+        rating: 4,
+        duration: fromWatchItem ? (fromWatchItem.duration || 30) : 15,
+        powerWord: '',
+        memo: fromWatchItem ? fromWatchItem.memo : '',
+        youtubeUrl: isWatchYt ? fromWatchItem.url : '',
+        timestamps: fromWatchItem && Array.isArray(fromWatchItem.timestamps) ? [...fromWatchItem.timestamps] : [],
+        favorite: false
+      };
+
+      openModal(`
+        <div class="p-5 border-b border-border flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">${existing ? '鑑賞ログを編集' : '鑑賞ログを記録'}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg text-subtext hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="log-form" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+          <input type="hidden" id="log-edit-id" value="${existing ? existing.id : ''}">
+          <input type="hidden" id="log-from-watch-id" value="${fromWatchItem ? fromWatchItem.id : ''}">
+
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5 flex items-center gap-1.5"><i data-lucide="youtube" class="w-4 h-4 text-red-400"></i>YouTube URL（貼るとタイトル自動補完）</label>
+            <input type="url" id="log-yt-url" value="${escapeHtml(data.youtubeUrl)}" oninput="handleFormYouTubeInput('log-yt-url', 'log-yt-preview', 'log-title', 'log-comedian')" placeholder="https://www.youtube.com/watch?v=..."
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+            <div id="log-yt-preview"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-subtext mb-1.5">芸人名 / チャンネル名 <span class="text-accent">*</span></label>
+              <input type="text" id="log-comedian" required value="${escapeHtml(data.comedian)}" placeholder="例：真空ジェシカ"
+                class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-subtext mb-1.5">鑑賞日</label>
+              <input type="date" id="log-date" value="${escapeHtml(data.date)}"
+                class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">タイトル・ネタ名 <span class="text-accent">*</span></label>
+            <input type="text" id="log-title" required value="${escapeHtml(data.title)}" placeholder="例：単独ライブ『〇〇』"
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-subtext mb-1.5">媒体</label>
+              <select id="log-media" class="w-full bg-base border border-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+                ${MEDIA_CATEGORIES.map(m => `<option value="${m}" ${data.media === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-subtext mb-1.5">尺(分)</label>
+              <input type="number" id="log-duration" min="1" value="${data.duration || 15}" class="w-full bg-base border border-border rounded-xl px-3 py-2.5 text-sm text-white text-center focus:outline-none focus:border-accent">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">爆笑度</label>
+            <div class="flex items-center gap-2 bg-base border border-border rounded-xl px-3.5 py-2" id="rating-selector">
+              ${[1,2,3,4,5].map(n => `
+                <button type="button" onclick="selectLogRating(${n})" data-rate="${n}" class="p-1 transition-transform hover:scale-110">
+                  <i data-lucide="flame" class="w-5 h-5 ${n <= data.rating ? 'text-accent fill-accent' : 'text-border'}"></i>
+                </button>
+              `).join('')}
+              <input type="hidden" id="log-rating" value="${data.rating}">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">リアクションチップ＆タグ（ワンタップで追加）</label>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${REACTION_CHIPS.map(t => `
+                <button type="button" onclick="appendTagToInput('log-tags', '${t}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-base border border-border text-tealAccent hover:border-tealAccent transition-colors">#${t}</button>
+              `).join('')}
+            </div>
+            <input type="text" id="log-tags" value="${escapeHtml((data.tags || []).join(', '))}" placeholder="カンマ区切りで自由入力も可"
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-accent">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-accent mb-1.5">刺さったパワーワード・名言</label>
+            <input type="text" id="log-powerword" value="${escapeHtml(data.powerWord)}" placeholder="一番笑ったフレーズやツッコミ"
+              class="w-full bg-amber-500/5 border border-accent/40 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 focus:outline-none focus:border-accent">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">感想メモ（任意）</label>
+            <textarea id="log-memo" rows="2" class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-accent">${escapeHtml(data.memo)}</textarea>
+          </div>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="log-favorite" ${data.favorite ? 'checked' : ''} class="w-4 h-4 accent-amber-500 rounded">
+            <span class="text-sm font-medium text-white">お気に入りに登録</span>
+          </label>
+
+          <div class="flex justify-end gap-2.5 pt-3 border-t border-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm text-subtext hover:text-white">キャンセル</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-accent hover:bg-accentHover text-base">保存する</button>
+          </div>
+        </form>
+      `);
+
+      if (data.youtubeUrl) handleFormYouTubeInput('log-yt-url', 'log-yt-preview', 'log-title', 'log-comedian');
+
+      document.getElementById('log-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('log-edit-id').value;
+        const fromWatchId = document.getElementById('log-from-watch-id').value;
+        const tags = document.getElementById('log-tags').value.split(/[,、\s]+/).map(s => s.replace(/^#/, '').trim()).filter(Boolean);
+        const prevLog = id ? appData.logs.find(l => l.id === id) : null;
+        const prevWatch = fromWatchId ? appData.watchlist.find(w => w.id === fromWatchId) : null;
+
+        const newLog = {
+          id: id || generateId('log'),
+          comedian: document.getElementById('log-comedian').value.trim(),
+          title: document.getElementById('log-title').value.trim(),
+          media: document.getElementById('log-media').value,
+          date: document.getElementById('log-date').value,
+          duration: parseInt(document.getElementById('log-duration').value, 10) || 15,
+          rating: parseInt(document.getElementById('log-rating').value, 10) || 4,
+          tags,
+          powerWord: document.getElementById('log-powerword').value.trim(),
+          memo: document.getElementById('log-memo').value.trim(),
+          youtubeUrl: document.getElementById('log-yt-url').value.trim(),
+          timestamps: prevLog ? (prevLog.timestamps || []) : (prevWatch?.timestamps || []),
+          favorite: document.getElementById('log-favorite').checked,
+          createdAt: prevLog ? prevLog.createdAt : Date.now()
+        };
+
+        if (id) {
+          const idx = appData.logs.findIndex(l => l.id === id);
+          if (idx !== -1) appData.logs[idx] = newLog;
+        } else {
+          appData.logs.unshift(newLog);
+        }
+        if (fromWatchId) appData.watchlist = appData.watchlist.filter(w => w.id !== fromWatchId);
+
+        saveData(); closeModal(); renderMain();
+        showToast(id ? '鑑賞ログを更新しました' : '鑑賞ログを保存しました！');
+      });
+    }
+
+    function selectLogRating(rate) {
+      document.getElementById('log-rating').value = rate;
+      document.querySelectorAll('#rating-selector button').forEach(btn => {
+        const r = parseInt(btn.getAttribute('data-rate'), 10);
+        const icon = btn.querySelector('svg');
+        if (icon) {
+          icon.classList.toggle('text-accent', r <= rate);
+          icon.classList.toggle('fill-accent', r <= rate);
+          icon.classList.toggle('text-border', r > rate);
+        }
+      });
+    }
+
+    function appendTagToInput(inputId, tag) {
+      const input = document.getElementById(inputId);
+      const current = input.value.split(/[,、]+/).map(s => s.trim()).filter(Boolean);
+      if (!current.includes(tag)) { current.push(tag); input.value = current.join(', '); }
+    }
+
+    // =========================================================================
+    // TAB 3: あとで観る（期限ガード＆Googleカレンダー登録）
+    // =========================================================================
+    function buildGoogleCalendarUrl(item) {
+      const title = encodeURIComponent(`【視聴期限】${item.title} (${item.comedian})`);
+      const details = encodeURIComponent(`媒体: ${item.media || ''}\n視聴URL: ${item.url || 'なし'}\nメモ: ${item.memo || ''}\n\nby WARAI LOG`);
+      let datesParam = '';
+      if (item.deadline) {
+        const end = new Date(item.deadline);
+        const start = new Date(end.getTime() - 3600000); // 期限1時間前〜期限
+        const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        datesParam = `&dates=${fmt(start)}/${fmt(end)}`;
+      }
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}${datesParam}&details=${details}`;
+    }
+
+    function getDeadlineBadge(deadlineStr) {
+      if (!deadlineStr) return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-base text-subtext border border-border">期限なし</span>`;
+      const diffMs = new Date(deadlineStr).getTime() - Date.now();
+      if (diffMs <= 0) return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/40">期限切れ</span>`;
+      const hours = Math.floor(diffMs / 3600000);
+      const days = Math.floor(hours / 24);
+      if (hours < 24) return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse">あと ${Math.max(1, hours)} 時間</span>`;
+      if (days <= 3) return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/40">あと ${days} 日</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-tealAccent/15 text-tealAccent border border-tealAccent/30">あと ${days} 日</span>`;
+    }
+
+    function renderWatchlistTab(container) {
+      const sorted = [...appData.watchlist].sort((a, b) => {
+        if (uiState.watchSort === 'deadline_asc') {
+          const da = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+          const db = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+          return da - db;
+        }
+        return b.createdAt - a.createdAt;
+      });
+
+      container.innerHTML = `
+        <div class="animate-fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+              あとで観る
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-surface border border-border text-subtext">${sorted.length}件</span>
+            </h2>
+            <div class="flex items-center gap-2">
+              <select onchange="uiState.watchSort = this.value; renderMain();" class="bg-surface border border-border rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-accent">
+                <option value="deadline_asc" ${uiState.watchSort === 'deadline_asc' ? 'selected' : ''}>期限が近い順</option>
+                <option value="created_desc" ${uiState.watchSort === 'created_desc' ? 'selected' : ''}>追加順</option>
+              </select>
+              <button onclick="openWatchModal()" class="flex items-center gap-1.5 bg-accent hover:bg-accentHover text-base font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-amber-500/20">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>追加する</span>
+              </button>
+            </div>
+          </div>
+
+          ${sorted.length === 0 ? `
+            <div class="bg-surface/50 border border-dashed border-border rounded-2xl p-12 text-center text-xs text-subtext">あとで観るリストは空です。</div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${sorted.map(item => {
+                const yt = parseYouTubeUrl(item.url);
+                const gcalUrl = buildGoogleCalendarUrl(item);
+                const tsCount = Array.isArray(item.timestamps) ? item.timestamps.length : 0;
+
+                return `
+                  <div class="bg-surface border border-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          ${getDeadlineBadge(item.deadline)}
+                          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-base border border-border text-subtext">${escapeHtml(item.media || 'その他')} / ${item.duration || 30}分</span>
+                          ${tsCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/15 text-accent">メモ${tsCount}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg text-subtext hover:text-tealAccent hover:bg-surfaceHover" title="Googleカレンダーに登録">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                          </a>
+                          <button onclick="openWatchModal('${item.id}')" class="p-1.5 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteWatchItem('${item.id}')" class="p-1.5 rounded-lg text-subtext hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      </div>
+
+                      ${yt ? `
+                        <div onclick="openTheater('watch', '${item.id}')" class="relative aspect-video rounded-xl overflow-hidden bg-black border border-border cursor-pointer group">
+                          <img src="${yt.thumbnailUrl}" alt="サムネ" onerror="this.src='https://placehold.co/320x180/16191F/9CA3AF?text=YouTube'" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                          <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <div class="w-10 h-10 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-lg"><i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i></div>
+                          </div>
+                        </div>
+                      ` : ''}
+
+                      <div>
+                        <div class="text-xs font-bold text-accent mb-0.5">${escapeHtml(item.comedian)}</div>
+                        <h3 class="text-base font-bold text-white leading-snug mb-1.5">${escapeHtml(item.title)}</h3>
+                        ${item.memo ? `<p class="text-xs text-subtext leading-relaxed mb-1.5">${escapeHtml(item.memo)}</p>` : ''}
+                        ${item.deadline ? `<div class="text-[11px] text-subtext flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3 h-3"></i>期限: ${item.deadline.replace('T', ' ')}</div>` : ''}
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-border/60">
+                      ${yt ? `
+                        <button onclick="openTheater('watch', '${item.id}')" class="flex-1 flex items-center justify-center gap-1.5 bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold py-2.5 px-3 rounded-xl transition-colors">
+                          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>観ながらメモ
+                        </button>
+                      ` : (item.url ? `
+                        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-1.5 bg-base hover:bg-surfaceHover border border-border text-white text-xs font-bold py-2.5 px-3 rounded-xl">
+                          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>視聴ページ
+                        </a>
+                      ` : '')}
+                      <button onclick="openLogModal(null, appData.watchlist.find(w => w.id === '${item.id}'))" class="flex-1 flex items-center justify-center gap-1.5 bg-accent/15 hover:bg-accent text-accent hover:text-base border border-accent/40 text-xs font-bold py-2.5 px-3 rounded-xl transition-all">
+                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>観た！(ログへ)
+                      </button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openWatchModal(editId = null) {
+      const existing = editId ? appData.watchlist.find(w => w.id === editId) : null;
+      const data = existing || { title: '', comedian: '', media: 'FANY', duration: 30, url: '', deadline: '', memo: '' };
+
+      openModal(`
+        <div class="p-5 border-b border-border flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">${existing ? 'リストを編集' : 'あとで観るに追加'}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg text-subtext hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="watch-form" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+          <input type="hidden" id="watch-id" value="${existing ? existing.id : ''}">
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">URL（YouTube URLならタイトル自動補完）</label>
+            <input type="url" id="watch-url" value="${escapeHtml(data.url)}" oninput="handleFormYouTubeInput('watch-url', 'watch-yt-preview', 'watch-title', 'watch-comedian')" placeholder="https://..."
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+            <div id="watch-yt-preview"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">タイトル <span class="text-accent">*</span></label>
+            <input type="text" id="watch-title" required value="${escapeHtml(data.title)}" placeholder="例：〇〇単独ライブ配信"
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">芸人 / チャンネル名 <span class="text-accent">*</span></label>
+            <input type="text" id="watch-comedian" required value="${escapeHtml(data.comedian)}" placeholder="例：マユリカ"
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-subtext mb-1.5">媒体</label>
+              <select id="watch-media" class="w-full bg-base border border-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+                ${WATCH_MEDIA_OPTIONS.map(m => `<option value="${m}" ${data.media === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-subtext mb-1.5">推定尺(分)</label>
+              <input type="number" id="watch-duration" min="1" value="${data.duration || 30}" class="w-full bg-base border border-border rounded-xl px-3 py-2.5 text-sm text-white text-center focus:outline-none focus:border-accent">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">視聴期限（任意）</label>
+            <input type="datetime-local" id="watch-deadline" value="${escapeHtml(data.deadline)}"
+              class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-subtext mb-1.5">メモ</label>
+            <textarea id="watch-memo" rows="2" class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-accent">${escapeHtml(data.memo)}</textarea>
+          </div>
+          <div class="flex justify-end gap-2.5 pt-2 border-t border-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm text-subtext hover:text-white">キャンセル</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-accent hover:bg-accentHover text-base">保存する</button>
+          </div>
+        </form>
+      `);
+
+      if (data.url) handleFormYouTubeInput('watch-url', 'watch-yt-preview', 'watch-title', 'watch-comedian');
+
+      document.getElementById('watch-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('watch-id').value;
+        const prev = id ? appData.watchlist.find(w => w.id === id) : null;
+        const newItem = {
+          id: id || generateId('watch'),
+          title: document.getElementById('watch-title').value.trim(),
+          comedian: document.getElementById('watch-comedian').value.trim(),
+          media: document.getElementById('watch-media').value,
+          duration: parseInt(document.getElementById('watch-duration').value, 10) || 30,
+          url: document.getElementById('watch-url').value.trim(),
+          deadline: document.getElementById('watch-deadline').value,
+          memo: document.getElementById('watch-memo').value.trim(),
+          timestamps: prev ? (prev.timestamps || []) : [],
+          createdAt: prev ? prev.createdAt : Date.now()
+        };
+        if (id) {
+          const idx = appData.watchlist.findIndex(w => w.id === id);
+          if (idx !== -1) appData.watchlist[idx] = newItem;
+        } else appData.watchlist.unshift(newItem);
+        saveData(); closeModal(); renderMain();
+        showToast(id ? '更新しました' : 'あとで観るに追加しました');
+      });
+    }
+
+    function deleteWatchItem(id) {
+      showConfirm('リストから削除', 'この項目を削除しますか？', () => {
+        appData.watchlist = appData.watchlist.filter(w => w.id !== id);
+        saveData(); renderMain(); showToast('削除しました');
+      });
+    }
+
+    // =========================================================================
+    // TAB 4: 賞レース採点（通常／リアタイ軽量モード＆Canvas PNG書き出し）
+    // =========================================================================
+    function renderJudgeTab(container) {
+      const comps = appData.competitions;
+      let activeComp = comps.find(c => c.id === uiState.activeCompId) || comps[0] || null;
+      if (activeComp) uiState.activeCompId = activeComp.id;
+
+      let sortedEntries = [];
+      let orderEntries = [];
+      if (activeComp) {
+        sortedEntries = [...activeComp.entries].sort((a, b) => b.totalScore - a.totalScore || a.order - b.order);
+        orderEntries = [...activeComp.entries].sort((a, b) => a.order - b.order);
+      }
+
+      container.innerHTML = `
+        <div class="animate-fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-2xl font-black text-white tracking-tight">賞レース採点</h2>
+            <div class="flex items-center gap-2">
+              <div class="bg-surface border border-border rounded-xl p-1 flex items-center">
+                <button onclick="uiState.judgeViewMode='normal'; renderMain();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${uiState.judgeViewMode === 'normal' ? 'bg-accent text-base' : 'text-subtext hover:text-white'}">順位ボード</button>
+                <button onclick="uiState.judgeViewMode='realtime'; renderMain();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${uiState.judgeViewMode === 'realtime' ? 'bg-tealAccent text-base' : 'text-subtext hover:text-white'}">リアタイ軽量</button>
+              </div>
+              <button onclick="openNewCompModal()" class="flex items-center gap-1.5 bg-surface hover:bg-surfaceHover border border-border text-white font-bold px-3.5 py-2 rounded-xl text-xs">
+                <i data-lucide="folder-plus" class="w-4 h-4 text-accent"></i><span>新規大会</span>
+              </button>
+            </div>
+          </div>
+
+          ${!activeComp ? `
+            <div class="bg-surface/50 border border-dashed border-border rounded-2xl p-12 text-center text-xs text-subtext">「新規大会」から採点シートを作成しましょう。</div>
+          ` : `
+            <div class="bg-surface border border-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-1">
+                <i data-lucide="trophy" class="w-5 h-5 text-accent shrink-0"></i>
+                <select onchange="uiState.activeCompId=this.value; renderMain();" class="flex-1 bg-base border border-border rounded-xl px-3.5 py-2 text-sm font-bold text-white focus:outline-none focus:border-accent">
+                  ${comps.map(c => `<option value="${c.id}" ${c.id === activeComp.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+                <button onclick="deleteCompetition('${activeComp.id}')" class="p-2 rounded-xl text-subtext hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyJudgeResults()" class="flex items-center gap-1.5 bg-base hover:bg-surfaceHover border border-border text-white font-bold px-3 py-2 rounded-xl text-xs">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-accent"></i>テキストコピー
+                </button>
+                <button onclick="downloadJudgeCardPNG()" class="flex items-center gap-1.5 bg-tealAccent/15 hover:bg-tealAccent text-tealAccent hover:text-base border border-tealAccent/40 font-bold px-3 py-2 rounded-xl text-xs transition-colors">
+                  <i data-lucide="image-down" class="w-3.5 h-3.5"></i>採点カードPNG保存
+                </button>
+                <button onclick="openJudgeEntryModal()" class="flex items-center gap-1.5 bg-accent hover:bg-accentHover text-base font-bold px-4 py-2 rounded-xl text-xs">
+                  <i data-lucide="plus" class="w-4 h-4"></i>組を追加
+                </button>
+              </div>
+            </div>
+
+            ${uiState.judgeViewMode === 'realtime' ? `
+              <!-- リアタイ軽量モード -->
+              <div class="space-y-2.5">
+                <form onsubmit="addRealtimeEntry(event)" class="bg-surface border border-tealAccent/40 rounded-2xl p-3 flex gap-2">
+                  <input type="text" id="rt-name-input" required placeholder="出番順に組名をサクッと追加（例：令和ロマン）" class="flex-1 bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-tealAccent">
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-tealAccent hover:bg-emerald-400 text-base font-bold text-xs shrink-0">追加</button>
+                </form>
+
+                ${orderEntries.map(e => `
+                  <div class="bg-surface border border-border rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="px-2 py-1 rounded-lg bg-base border border-border text-xs font-black text-subtext shrink-0">#${e.order}</span>
+                      <span class="text-base font-bold text-white truncate">${escapeHtml(e.name)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <div class="flex flex-wrap gap-1">
+                        ${JUDGE_QUICK_TAGS.map(tag => {
+                          const active = (e.quickTags || []).includes(tag);
+                          return `<button type="button" onclick="toggleRealtimeTag('${e.id}', '${tag}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors ${active ? 'bg-tealAccent/20 border-tealAccent text-tealAccent' : 'bg-base border-border text-subtext hover:text-white'}">#${tag}</button>`;
+                        }).join('')}
+                      </div>
+                      <input type="number" min="0" max="100" value="${e.totalScore}" onchange="updateRealtimeScore('${e.id}', this.value)"
+                        class="w-20 bg-base border border-accent/50 rounded-xl px-2 py-1.5 text-center text-base font-black text-accent focus:outline-none focus:border-accent">
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <!-- 通常順位ボード -->
+              ${sortedEntries.length === 0 ? `
+                <div class="bg-surface/50 border border-dashed border-border rounded-2xl p-10 text-center text-xs text-subtext">「組を追加」から採点を始めましょう。</div>
+              ` : `
+                <div class="space-y-3">
+                  ${sortedEntries.map((entry, idx) => {
+                    const rank = idx + 1;
+                    const badge = rank === 1 ? 'bg-amber-400/20 text-amber-300 border-amber-400/50'
+                                : rank === 2 ? 'bg-slate-300/20 text-slate-200 border-slate-300/50'
+                                : rank === 3 ? 'bg-orange-600/20 text-orange-300 border-orange-500/50'
+                                : 'bg-base text-subtext border-border';
+                    return `
+                      <div class="bg-surface border ${rank === 1 ? 'border-accent/50' : 'border-border'} rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between gap-3">
+                          <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl border font-black text-sm flex items-center justify-center shrink-0 ${badge}">${rank}位</div>
+                            <div class="min-w-0">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-base text-subtext border border-border">#${entry.order}</span>
+                                <h3 class="text-base sm:text-lg font-bold text-white truncate">${escapeHtml(entry.name)}</h3>
+                                ${entry.netaTitle ? `<span class="text-xs text-subtext">「${escapeHtml(entry.netaTitle)}」</span>` : ''}
+                              </div>
+                              ${entry.quickTags && entry.quickTags.length > 0 ? `
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                  ${entry.quickTags.map(t => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-tealAccent/15 text-tealAccent">#${escapeHtml(t)}</span>`).join('')}
+                                </div>
+                              ` : ''}
+                              ${entry.comment ? `<p class="text-xs text-subtext mt-1">${escapeHtml(entry.comment)}</p>` : ''}
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-3 shrink-0">
+                            <div class="text-right">
+                              <div class="text-2xl sm:text-3xl font-black ${rank === 1 ? 'text-accent' : 'text-white'} leading-none">${entry.totalScore}</div>
+                              <div class="text-[10px] text-subtext">/ 100</div>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                              <button onclick="openJudgeEntryModal('${entry.id}')" class="p-1.5 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                              <button onclick="deleteJudgeEntry('${entry.id}')" class="p-1.5 rounded-lg text-subtext hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              `}
+            `}
+          `}
+        </div>
+      `;
+    }
+
+    function addRealtimeEntry(e) {
+      e.preventDefault();
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      if (!comp) return;
+      const input = document.getElementById('rt-name-input');
+      const name = input.value.trim();
+      if (!name) return;
+      comp.entries.push({
+        id: generateId('ent'),
+        order: comp.entries.length + 1,
+        name,
+        netaTitle: '',
+        mode: 'direct',
+        scores: { boke: 17, tsukkomi: 17, structure: 17, originality: 17, impact: 17 },
+        totalScore: 85,
+        quickTags: [],
+        comment: ''
+      });
+      input.value = '';
+      saveData(); renderMain();
+    }
+
+    function toggleRealtimeTag(entryId, tag) {
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      const entry = comp?.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      if (!Array.isArray(entry.quickTags)) entry.quickTags = [];
+      if (entry.quickTags.includes(tag)) entry.quickTags = entry.quickTags.filter(t => t !== tag);
+      else entry.quickTags.push(tag);
+      saveData(); renderMain();
+    }
+
+    function updateRealtimeScore(entryId, val) {
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      const entry = comp?.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      entry.totalScore = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+      entry.mode = 'direct';
+      saveData();
+    }
+
+    function downloadJudgeCardPNG() {
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      if (!comp || comp.entries.length === 0) {
+        showToast('書き出す採点データがありません', 'error');
+        return;
+      }
+      const sorted = [...comp.entries].sort((a, b) => b.totalScore - a.totalScore || a.order - b.order);
+      const width = 900;
+      const rowH = 74;
+      const height = 180 + sorted.length * rowH + 60;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // 背景
+      ctx.fillStyle = '#0E1013';
+      ctx.fillRect(0, 0, width, height);
+
+      // ヘッダー帯
+      ctx.fillStyle = '#16191F';
+      ctx.fillRect(0, 0, width, 128);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(0, 126, width, 3);
+
+      ctx.fillStyle = '#10B981';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('WARAI LOG // MY JUDGE RANKING', 44, 44);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 32px sans-serif';
+      ctx.fillText(comp.name, 44, 92);
+
+      // ランキング行描画
+      sorted.forEach((entry, idx) => {
+        const y = 156 + idx * rowH;
+        ctx.fillStyle = idx === 0 ? '#1F232B' : '#16191F';
+        ctx.strokeStyle = idx === 0 ? '#F59E0B' : '#272B33';
+        ctx.lineWidth = idx === 0 ? 2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(40, y, width - 80, 60, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // 順位
+        ctx.fillStyle = idx === 0 ? '#F59E0B' : (idx === 1 ? '#E2E8F0' : (idx === 2 ? '#FB923C' : '#9CA3AF'));
+        ctx.font = '900 22px sans-serif';
+        ctx.fillText(`${idx + 1}位`, 64, y + 38);
+
+        // 組名
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(entry.name.slice(0, 18), 140, y + 38);
+
+        // タグ
+        if (entry.quickTags && entry.quickTags.length > 0) {
+          ctx.fillStyle = '#10B981';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.fillText(entry.quickTags.map(t => '#' + t).join(' '), 450, y + 36);
+        }
+
+        // 点数
+        ctx.fillStyle = idx === 0 ? '#F59E0B' : '#FFFFFF';
+        ctx.font = '900 28px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${entry.totalScore} 点`, width - 64, y + 39);
+        ctx.textAlign = 'left';
+      });
+
+      // フッター
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(`Generated by WARAI LOG — ${new Date().toLocaleDateString('ja-JP')}`, 44, height - 24);
+
+      const link = document.createElement('a');
+      link.download = `warai_log_ranking_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('採点カード画像（PNG）を保存しました！');
+    }
+
+    function openNewCompModal() {
+      openModal(`
+        <div class="p-5 border-b border-border flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">新しい大会を作成</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg text-subtext hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="new-comp-form" class="p-5 space-y-4">
+          <input type="text" id="comp-name" required placeholder="例：キングオブコント 2026" class="w-full bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent">
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-sm text-subtext">キャンセル</button><button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-accent text-base">作成</button></div>
+        </form>
+      `);
+      document.getElementById('new-comp-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('comp-name').value.trim();
+        if (!name) return;
+        const c = { id: generateId('comp'), name, createdAt: Date.now(), entries: [] };
+        appData.competitions.unshift(c);
+        uiState.activeCompId = c.id;
+        saveData(); closeModal(); renderMain(); showToast(`「${name}」を作成しました`);
+      });
+    }
+
+    function deleteCompetition(id) {
+      showConfirm('大会の削除', 'この大会と採点データをすべて削除しますか？', () => {
+        appData.competitions = appData.competitions.filter(c => c.id !== id);
+        uiState.activeCompId = appData.competitions[0]?.id || null;
+        saveData(); renderMain(); showToast('削除しました');
+      });
+    }
+
+    function openJudgeEntryModal(entryId = null) {
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      if (!comp) return;
+      const existing = entryId ? comp.entries.find(e => e.id === entryId) : null;
+      const data = existing || { order: comp.entries.length + 1, name: '', netaTitle: '', mode: 'detail', scores: { boke: 17, tsukkomi: 17, structure: 17, originality: 17, impact: 17 }, totalScore: 85, quickTags: [], comment: '' };
+
+      openModal(`
+        <div class="p-5 border-b border-border flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">${existing ? '採点を編集' : '組を採点'}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg text-subtext hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="judge-entry-form" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+          <input type="hidden" id="entry-id" value="${existing ? existing.id : ''}">
+          <input type="hidden" id="entry-mode" value="${data.mode}">
+          <div class="grid grid-cols-4 gap-3">
+            <input type="number" id="entry-order" min="1" value="${data.order}" required class="col-span-1 bg-base border border-border rounded-xl px-3 py-2 text-sm text-white text-center font-bold">
+            <input type="text" id="entry-name" required value="${escapeHtml(data.name)}" placeholder="組名" class="col-span-3 bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white">
+          </div>
+          <input type="text" id="entry-neta" value="${escapeHtml(data.netaTitle || '')}" placeholder="ネタタイトル（任意）" class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white">
+          <div class="bg-base border border-border rounded-xl p-1 grid grid-cols-2 gap-1">
+            <button type="button" id="mode-btn-detail" onclick="toggleJudgeMode('detail')" class="py-1.5 rounded-lg text-xs font-bold ${data.mode === 'detail' ? 'bg-accent text-base' : 'text-subtext'}">5項目スライダー</button>
+            <button type="button" id="mode-btn-direct" onclick="toggleJudgeMode('direct')" class="py-1.5 rounded-lg text-xs font-bold ${data.mode === 'direct' ? 'bg-accent text-base' : 'text-subtext'}">直接入力</button>
+          </div>
+          <div class="text-center bg-base rounded-xl p-3 border border-accent/30">
+            <span id="judge-total-display" class="text-3xl font-black text-accent">${data.totalScore}</span> <span class="text-xs text-subtext">/ 100</span>
+          </div>
+          <div id="judge-detail-panel" class="space-y-2.5 ${data.mode === 'detail' ? '' : 'hidden'}">
+            ${[{ k: 'boke', l: 'ボケ' }, { k: 'tsukkomi', l: 'ツッコミ' }, { k: 'structure', l: '構成' }, { k: 'originality', l: '独自性' }, { k: 'impact', l: '爆発力' }].map(i => `
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-gray-300">${i.l}</span><span id="val-${i.k}" class="font-bold text-accent">${data.scores[i.k]}/20</span></div>
+                <input type="range" id="slider-${i.k}" min="0" max="20" value="${data.scores[i.k]}" oninput="recalcJudgeDetail()" class="w-full">
+              </div>
+            `).join('')}
+          </div>
+          <div id="judge-direct-panel" class="${data.mode === 'direct' ? '' : 'hidden'}">
+            <input type="number" id="entry-direct-score" min="0" max="100" value="${data.totalScore}" oninput="document.getElementById('judge-total-display').textContent=this.value" class="w-full bg-base border border-border rounded-xl px-4 py-2.5 text-lg font-black text-white text-center">
+          </div>
+          <textarea id="entry-comment" rows="2" placeholder="ひと言審査コメント" class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white">${escapeHtml(data.comment)}</textarea>
+          <div class="flex justify-end gap-2 pt-2 border-t border-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm text-subtext">キャンセル</button>
+            <button type="submit" class="px-6 py-2 rounded-xl text-sm font-bold bg-accent text-base">保存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('judge-entry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('entry-id').value;
+        const mode = document.getElementById('entry-mode').value;
+        const scores = {
+          boke: +document.getElementById('slider-boke').value,
+          tsukkomi: +document.getElementById('slider-tsukkomi').value,
+          structure: +document.getElementById('slider-structure').value,
+          originality: +document.getElementById('slider-originality').value,
+          impact: +document.getElementById('slider-impact').value
+        };
+        const totalScore = mode === 'detail' ? Object.values(scores).reduce((a, b) => a + b, 0) : Math.min(100, Math.max(0, +document.getElementById('entry-direct-score').value || 0));
+        const prev = id ? comp.entries.find(x => x.id === id) : null;
+        const entry = {
+          id: id || generateId('ent'),
+          order: +document.getElementById('entry-order').value || 1,
+          name: document.getElementById('entry-name').value.trim(),
+          netaTitle: document.getElementById('entry-neta').value.trim(),
+          mode, scores, totalScore,
+          quickTags: prev?.quickTags || [],
+          comment: document.getElementById('entry-comment').value.trim()
+        };
+        if (id) { const idx = comp.entries.findIndex(x => x.id === id); if (idx !== -1) comp.entries[idx] = entry; }
+        else comp.entries.push(entry);
+        saveData(); closeModal(); renderMain(); showToast('採点を保存しました');
+      });
+    }
+
+    function toggleJudgeMode(mode) {
+      document.getElementById('entry-mode').value = mode;
+      document.getElementById('judge-detail-panel').classList.toggle('hidden', mode !== 'detail');
+      document.getElementById('judge-direct-panel').classList.toggle('hidden', mode !== 'direct');
+      document.getElementById('mode-btn-detail').className = `py-1.5 rounded-lg text-xs font-bold ${mode === 'detail' ? 'bg-accent text-base' : 'text-subtext'}`;
+      document.getElementById('mode-btn-direct').className = `py-1.5 rounded-lg text-xs font-bold ${mode === 'direct' ? 'bg-accent text-base' : 'text-subtext'}`;
+      if (mode === 'detail') recalcJudgeDetail();
+    }
+
+    function recalcJudgeDetail() {
+      const total = ['boke', 'tsukkomi', 'structure', 'originality', 'impact'].reduce((sum, k) => {
+        const v = +document.getElementById(`slider-${k}`).value;
+        document.getElementById(`val-${k}`).textContent = `${v}/20`;
+        return sum + v;
+      }, 0);
+      document.getElementById('judge-total-display').textContent = total;
+      document.getElementById('entry-direct-score').value = total;
+    }
+
+    function deleteJudgeEntry(id) {
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      if (!comp) return;
+      showConfirm('削除確認', 'この採点データを削除しますか？', () => {
+        comp.entries = comp.entries.filter(e => e.id !== id);
+        saveData(); renderMain(); showToast('削除しました');
+      });
+    }
+
+    function copyJudgeResults() {
+      const comp = appData.competitions.find(c => c.id === uiState.activeCompId);
+      if (!comp || comp.entries.length === 0) { showToast('データがありません', 'error'); return; }
+      const sorted = [...comp.entries].sort((a, b) => b.totalScore - a.totalScore || a.order - b.order);
+      let text = `【${comp.name}】採点結果\n\n`;
+      sorted.forEach((e, i) => {
+        const m = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}位`;
+        text += `${m} ${e.name}：${e.totalScore}点${e.comment ? `（${e.comment}）` : ''}\n`;
+      });
+      copyToClipboard(text + '\n#WARAILOG');
+    }
+
+    // =========================================================================
+    // TAB 5: 芸人・関係性メモ（沼仕様データベース）
+    // =========================================================================
+    function renderComediansTab(container) {
+      const generations = [...new Set(appData.comedians.map(c => c.generation).filter(Boolean))];
+      const allTags = [...new Set(appData.comedians.flatMap(c => c.tags || []))];
+
+      const filtered = appData.comedians.filter(c => {
+        if (uiState.comedianGenFilter !== 'all' && c.generation !== uiState.comedianGenFilter) return false;
+        if (uiState.comedianTagFilter !== 'all' && !(c.tags || []).includes(uiState.comedianTagFilter)) return false;
+        if (uiState.comedianSearch.trim()) {
+          const q = uiState.comedianSearch.toLowerCase();
+          if (!`${c.name} ${c.generation} ${c.memo} ${(c.tags || []).join(' ')}`.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      container.innerHTML = `
+        <div class="animate-fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+              芸人・関係性メモ
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-surface border border-border text-subtext">${filtered.length}組</span>
+            </h2>
+            <button onclick="openComedianModal()" class="flex items-center gap-1.5 bg-accent hover:bg-accentHover text-base font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-amber-500/20">
+              <i data-lucide="user-plus" class="w-4 h-4"></i><span>芸人を追加</span>
+            </button>
+          </div>
+
+          <div class="bg-surface border border-border rounded-2xl p-3.5 flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-subtext absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${escapeHtml(uiState.comedianSearch)}" oninput="uiState.comedianSearch=this.value; renderMain();" placeholder="芸人名、期別、タグで検索..."
+                class="w-full bg-base border border-border rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-accent">
+            </div>
+            <select onchange="uiState.comedianGenFilter=this.value; renderMain();" class="bg-base border border-border rounded-xl px-3 py-2 text-xs text-white">
+              <option value="all">すべての期別・所属</option>
+              ${generations.map(g => `<option value="${escapeHtml(g)}" ${uiState.comedianGenFilter === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+            </select>
+            <select onchange="uiState.comedianTagFilter=this.value; renderMain();" class="bg-base border border-border rounded-xl px-3 py-2 text-xs text-white">
+              <option value="all">すべてのタグ</option>
+              ${allTags.map(t => `<option value="${escapeHtml(t)}" ${uiState.comedianTagFilter === t ? 'selected' : ''}>#${escapeHtml(t)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map(c => {
+              const matchingLogs = appData.logs.filter(l => l.comedian && l.comedian.toLowerCase().includes(c.name.toLowerCase()));
+              const pwCount = matchingLogs.reduce((acc, l) => acc + (l.powerWord ? 1 : 0) + (l.timestamps || []).filter(t => t.isPowerWord).length, 0);
+
+              return `
+                <div id="comedian-card-${c.id}" class="bg-surface border border-border rounded-2xl p-5 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3 class="text-lg font-black text-white">${escapeHtml(c.name)}</h3>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-base border border-border text-subtext">${escapeHtml(c.style || 'コンビ')}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1">
+                          ${c.generation ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-base border border-border text-accent">${escapeHtml(c.generation)}</span>` : ''}
+                          <span class="text-[11px] text-amber-400 font-bold">${'★'.repeat(c.oshiLevel || 4)}</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button onclick="openComedianModal('${c.id}')" class="p-1.5 rounded-lg text-subtext hover:text-white hover:bg-surfaceHover"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deleteComedian('${c.id}')" class="p-1.5 rounded-lg text-subtext hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+
+                    ${c.memo ? `<p class="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap mt-2">${escapeHtml(c.memo)}</p>` : ''}
+
+                    <!-- 関連芸人リンク -->
+                    ${c.relations && c.relations.length > 0 ? `
+                      <div class="mt-3 flex flex-wrap gap-1.5">
+                        ${c.relations.map(rel => {
+                          const target = appData.comedians.find(x => x.id === rel.targetId);
+                          if (!target) return '';
+                          return `
+                            <button onclick="focusComedianCard('${target.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-tealAccent/10 hover:bg-tealAccent/20 border border-tealAccent/30 text-[11px] font-bold text-tealAccent transition-colors">
+                              <i data-lucide="link-2" class="w-3 h-3"></i>
+                              <span>${escapeHtml(rel.label)}: ${escapeHtml(target.name)}</span>
+                            </button>`;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="space-y-2.5 pt-3 border-t border-border/60">
+                    ${c.tags && c.tags.length > 0 ? `
+                      <div class="flex flex-wrap gap-1.5">
+                        ${c.tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] bg-base text-subtext border border-border/70">#${escapeHtml(t)}</span>`).join('')}
+                      </div>
+                    ` : ''}
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-subtext">ログ <b class="text-white">${matchingLogs.length}</b> / 名言 <b class="text-accent">${pwCount}</b></span>
+                      <button onclick="jumpToComedianLogs('${escapeHtml(c.name)}')" class="font-bold text-accent hover:underline flex items-center gap-1">
+                        <span>ログへ絞り込む</span><i data-lucide="arrow-right" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function focusComedianCard(id) {
+      uiState.comedianSearch = '';
+      uiState.comedianGenFilter = 'all';
+      uiState.comedianTagFilter = 'all';
+      renderMain();
+      setTimeout(() => {
+        const el = document.getElementById(`comedian-card-${id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-tealAccent');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-tealAccent'), 1600);
+        }
+      }, 60);
+    }
+
+    function jumpToComedianLogs(name) {
+      uiState.logSearch = name;
+      uiState.logMedia = 'all';
+      uiState.logFavOnly = false;
+      uiState.logViewMode = 'list';
+      switchTab('logs');
+    }
+
+    function openComedianModal(editId = null) {
+      const existing = editId ? appData.comedians.find(c => c.id === editId) : null;
+      const data = existing || { name: '', style: 'コンビ', generation: '', oshiLevel: 4, memo: '', tags: [], relations: [] };
+      const others = appData.comedians.filter(c => c.id !== editId);
+      const firstRel = data.relations?.[0] || { targetId: '', label: '同期' };
+
+      openModal(`
+        <div class="p-5 border-b border-border flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">${existing ? '芸人メモを編集' : '芸人・関係性を追加'}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg text-subtext hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="comedian-form" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+          <input type="hidden" id="com-id" value="${existing ? existing.id : ''}">
+          <div class="grid grid-cols-3 gap-3">
+            <input type="text" id="com-name" required value="${escapeHtml(data.name)}" placeholder="芸人 / コンビ名" class="col-span-2 bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white">
+            <select id="com-style" class="bg-base border border-border rounded-xl px-2.5 py-2.5 text-sm text-white">
+              ${['コンビ', 'ピン', 'トリオ', 'ユニット'].map(s => `<option value="${s}" ${data.style === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <input type="text" id="com-gen" value="${escapeHtml(data.generation)}" placeholder="期別・所属（例：NSC33期）" class="col-span-2 bg-base border border-border rounded-xl px-3.5 py-2.5 text-sm text-white">
+            <select id="com-oshi" class="bg-base border border-border rounded-xl px-2.5 py-2.5 text-sm text-amber-400 font-bold">
+              ${[5,4,3,2,1].map(n => `<option value="${n}" ${data.oshiLevel === n ? 'selected' : ''}>推し度 ${n}</option>`).join('')}
+            </select>
+          </div>
+          ${others.length > 0 ? `
+            <div class="bg-base/70 border border-border rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-bold text-tealAccent">関連芸人リンク（任意）</label>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="com-rel-label" class="bg-surface border border-border rounded-lg px-2.5 py-2 text-xs text-white">
+                  ${RELATION_TYPES.map(r => `<option value="${r}" ${firstRel.label === r ? 'selected' : ''}>${r}</option>`).join('')}
+                </select>
+                <select id="com-rel-target" class="bg-surface border border-border rounded-lg px-2.5 py-2 text-xs text-white">
+                  <option value="">（紐づけなし）</option>
+                  ${others.map(o => `<option value="${o.id}" ${firstRel.targetId === o.id ? 'selected' : ''}>${escapeHtml(o.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          ` : ''}
+          <textarea id="com-memo" rows="3" placeholder="推しポイント・エピソード・裏話..." class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white">${escapeHtml(data.memo)}</textarea>
+          <input type="text" id="com-tags" value="${escapeHtml((data.tags || []).join(', '))}" placeholder="タグ（カンマ区切り：大宮セブン, ラジオ勢 等）" class="w-full bg-base border border-border rounded-xl px-3.5 py-2 text-sm text-white">
+          <div class="flex justify-end gap-2 pt-2 border-t border-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm text-subtext">キャンセル</button>
+            <button type="submit" class="px-6 py-2 rounded-xl text-sm font-bold bg-accent text-base">保存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('comedian-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('com-id').value;
+        const tags = document.getElementById('com-tags').value.split(/[,、\s]+/).map(s => s.replace(/^#/, '').trim()).filter(Boolean);
+        const relTarget = document.getElementById('com-rel-target')?.value || '';
+        const relLabel = document.getElementById('com-rel-label')?.value || '同期';
+        const relations = relTarget ? [{ targetId: relTarget, label: relLabel }] : [];
+
+        const newCom = {
+          id: id || generateId('com'),
+          name: document.getElementById('com-name').value.trim(),
+          style: document.getElementById('com-style').value,
+          generation: document.getElementById('com-gen').value.trim(),
+          oshiLevel: parseInt(document.getElementById('com-oshi').value, 10) || 4,
+          memo: document.getElementById('com-memo').value.trim(),
+          tags,
+          relations,
+          createdAt: id ? (appData.comedians.find(c => c.id === id)?.createdAt || Date.now()) : Date.now()
+        };
+        if (id) { const idx = appData.comedians.findIndex(c => c.id === id); if (idx !== -1) appData.comedians[idx] = newCom; }
+        else appData.comedians.unshift(newCom);
+        saveData(); closeModal(); renderMain(); showToast('保存しました');
+      });
+    }
+
+    function deleteComedian(id) {
+      showConfirm('芸人メモの削除', '削除してもよろしいですか？', () => {
+        appData.comedians = appData.comedians.filter(c => c.id !== id);
+        saveData(); renderMain(); showToast('削除しました');
+      });
+    }
+
+    // =========================================================================
+    // 設定・データ管理モーダル
+    // =========================================================================
+    function openSettingsModal() {
+      openModal(`
+        <div class="p-5 border-b border-border flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="settings" class="w-5 h-5 text-accent"></i>データ管理・設定</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg text-subtext hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-5 space-y-4">
+          <p class="text-xs text-subtext leading-relaxed">データはブラウザ（localStorage）に自動保存されます。バックアップや端末移行にはJSONエクスポートをご利用ください。</p>
+          <div class="space-y-2.5">
+            <button onclick="exportDataJson()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-base hover:bg-surfaceHover border border-border text-sm font-bold text-white">
+              <span class="flex items-center gap-2.5"><i data-lucide="download" class="w-4 h-4 text-accent"></i>JSON形式でエクスポート</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-subtext"></i>
+            </button>
+            <label class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-base hover:bg-surfaceHover border border-border text-sm font-bold text-white cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="upload" class="w-4 h-4 text-tealAccent"></i>JSONからインポート</span>
+              <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden">
+              <i data-lucide="chevron-right" class="w-4 h-4 text-subtext"></i>
+            </label>
+          </div>
+          <div class="pt-4 border-t border-border space-y-2">
+            <button onclick="resetAllData(false)" class="w-full py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-bold text-red-400">すべてのデータを空にする</button>
+            <button onclick="resetAllData(true)" class="w-full py-2.5 rounded-xl bg-base hover:bg-surfaceHover border border-border text-xs font-bold text-subtext hover:text-white">初期サンプルデータに戻す</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function exportDataJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `warai_log_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('バックアップを保存しました');
+    }
+
+    function importDataJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          appData = normalizeData(JSON.parse(e.target.result));
+          uiState.activeCompId = appData.competitions[0]?.id || null;
+          saveData(); closeModal(); renderMain(); showToast('インポートしました！');
+        } catch (err) { showToast('読み込みに失敗しました', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData(withSamples) {
+      closeModal();
+      showConfirm(withSamples ? 'サンプルに戻す' : '全データ削除', '現在のデータを消去してよろしいですか？', () => {
+        appData = withSamples ? getSampleData() : { logs: [], competitions: [], watchlist: [], comedians: [] };
+        uiState.activeCompId = appData.competitions[0]?.id || null;
+        uiState.pickedSuggestion = null;
+        uiState.pickedPowerWord = null;
+        saveData(); renderMain(); showToast('初期化しました');
+      }, '実行する');
+    }
+
+    // =========================================================================
+    // 初期化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      renderNavigation();
+      renderMain();
+    });
+  </script>
+</body>
+</html>
+```
